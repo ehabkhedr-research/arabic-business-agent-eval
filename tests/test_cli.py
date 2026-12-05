@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import pytest
 from typer.testing import CliRunner
+from ar_biz_agent_eval import __version__
 from ar_biz_agent_eval.cli.main import app
 from ar_biz_agent_eval.scenarios.loader import ScenarioLoader
 
@@ -24,23 +25,44 @@ def test_cli_help():
     assert "report" in result.stdout
 
 
+def test_cli_version():
+    """Verify --version and -V report the package version."""
+    for flag in ("--version", "-V"):
+        res = runner.invoke(app, [flag])
+        assert res.exit_code == 0
+        assert f"ar-biz-agent-eval {__version__}" in res.stdout
+
+
 def test_cli_scenarios_list_filters():
-    """Verify listing scenarios with dialect and domain filters."""
+    """Verify listing scenarios with canonical dialect and domain filters."""
     # List all
     res_all = runner.invoke(app, ["scenarios", "list"])
     assert res_all.exit_code == 0
     assert "Total scenarios: 160" in res_all.stdout
 
-    # Filter by dialect
-    res_khaleeji = runner.invoke(app, ["scenarios", "list", "--dialect", "khaleeji"])
-    assert res_khaleeji.exit_code == 0
-    assert "khaleeji" in res_khaleeji.stdout
-    assert "Total scenarios" in res_khaleeji.stdout
+    # Filter by canonical dialect and linguistic alias
+    for dial_arg in ("khaleeji", "gulf"):
+        res_dial = runner.invoke(app, ["scenarios", "list", "--dialect", dial_arg])
+        assert res_dial.exit_code == 0
+        assert "khaleeji" in res_dial.stdout
+        assert "Total scenarios: 32" in res_dial.stdout
 
-    # Filter by domain
-    res_billing = runner.invoke(app, ["scenarios", "list", "--domain", "billing"])
-    assert res_billing.exit_code == 0
-    assert "billing" in res_billing.stdout
+    # Filter by canonical domain (must include *_crm / *_tax / *_dispute variants)
+    for dom_arg in ("procurement", "sales", "billing", "support"):
+        res_dom = runner.invoke(app, ["scenarios", "list", "--domain", dom_arg])
+        assert res_dom.exit_code == 0
+        assert f"Total scenarios: 40" in res_dom.stdout
+
+
+def test_cli_scenarios_stats():
+    """Verify scenarios stats prints the 5x4 coverage matrix summing to 160."""
+    res = runner.invoke(app, ["scenarios", "stats"])
+    assert res.exit_code == 0
+    assert "Total scenarios: 160" in res.stdout
+    for dom in ("procurement", "sales", "billing", "support"):
+        assert dom in res.stdout
+    for dial in ("msa", "khaleeji", "masri", "shami", "code_switching"):
+        assert dial in res.stdout
 
 
 def test_cli_inspect_and_show():
@@ -129,6 +151,9 @@ def test_cli_report_view(tmp_path):
     res_json = runner.invoke(app, ["report", "view", str(json_file)])
     assert res_json.exit_code == 0
     assert "Report Summary" in res_json.stdout
+    assert "Average CAAS:" in res_json.stdout
+    assert "0.0000" not in res_json.stdout
+    assert "Timestamp: None" not in res_json.stdout
 
     # View Markdown report
     res_md = runner.invoke(app, ["report", "view", str(md_file)])

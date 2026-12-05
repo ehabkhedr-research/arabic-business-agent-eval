@@ -35,6 +35,45 @@ class DomainEnum(str, Enum):
     CULTURAL_PROTOCOL = "cultural_protocol"
 
 
+DOMAIN_CANONICAL_MAP: Dict[str, str] = {
+    "procurement": "procurement",
+    "sales": "sales",
+    "sales_crm": "sales",
+    "billing": "billing",
+    "billing_tax": "billing",
+    "support": "support",
+    "support_dispute": "support",
+    "cultural_protocol": "cultural_protocol",
+}
+
+DIALECT_CANONICAL_MAP: Dict[str, str] = {
+    "msa": "msa",
+    "gulf": "khaleeji",
+    "khaleeji": "khaleeji",
+    "egyptian": "masri",
+    "masri": "masri",
+    "levantine": "shami",
+    "shami": "shami",
+    "maghrebi": "maghrebi",
+    "code_switching": "code_switching",
+    "code_switch": "code_switching",
+}
+
+
+def canonical_domain(domain: Union[DomainEnum, str]) -> str:
+    """Return the canonical domain identifier, normalizing legacy aliases."""
+    raw = domain.value if isinstance(domain, DomainEnum) else str(domain)
+    key = raw.strip().lower()
+    return DOMAIN_CANONICAL_MAP.get(key, key)
+
+
+def canonical_dialect(dialect: Union[DialectEnum, str]) -> str:
+    """Return the canonical dialect identifier, normalizing linguistic aliases."""
+    raw = dialect.value if isinstance(dialect, DialectEnum) else str(dialect)
+    key = raw.strip().lower()
+    return DIALECT_CANONICAL_MAP.get(key, key)
+
+
 class ExpectedToolCall(BaseModel):
     """Specification of a tool call expected in a turn or scenario."""
 
@@ -283,6 +322,14 @@ class Scenario(BaseModel):
         if isinstance(self.description, dict):
             return self.description.get("ar") or self.description.get("en") or ""
         return str(self.description)
+
+    @property
+    def canonical_domain(self) -> str:
+        return canonical_domain(self.domain)
+
+    @property
+    def canonical_dialect(self) -> str:
+        return canonical_dialect(self.dialect)
 
     @property
     def total_turns(self) -> int:

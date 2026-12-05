@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ar-biz-agent-eval"
-version = "0.1.0"
+version = "0.1.1"
 description = "Dialect-aware multi-turn tool-calling benchmark framework for autonomous AI agents in MENA business environments."
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -23,6 +23,10 @@ dependencies = [
 [project.urls]
 Homepage = "https://ehabkhedr.com"
 Repository = "https://github.com/ehabkhedr-research/arabic-business-agent-eval"
+Dataset = "https://huggingface.co/datasets/ehabkhedr-research/arabic-business-agent-eval"
+Leaderboard = "https://huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard"
+Issues = "https://github.com/ehabkhedr-research/arabic-business-agent-eval/issues"
+Changelog = "https://github.com/ehabkhedr-research/arabic-business-agent-eval/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [

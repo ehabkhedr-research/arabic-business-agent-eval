@@ -22,5 +22,9 @@ jobs:
         run: uv sync --extra dev --extra llm
       - name: Run pytest suite
         run: uv run pytest -v
+      - name: Check CLI version and scenario matrix
+        run: |
+          uv run ar-eval --version
+          uv run ar-eval scenarios stats
       - name: Verify 160/160 Golden Mock offline benchmark
         run: uv run ar-eval run --agent mock --report-dir /tmp/ar-eval-ci-reports

@@ -1,3 +1,4 @@
+from collections import Counter
 import os
 from pathlib import Path
 from typing import Optional
@@ -6,6 +7,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from ar_biz_agent_eval import __version__
 from ar_biz_agent_eval.agents.base import BaseAgent
 from ar_biz_agent_eval.agents.mock_agent import MockAgent
 from ar_biz_agent_eval.agents.openai_agent import OpenAIAgent
@@ -16,6 +18,7 @@ from ar_biz_agent_eval.agents.http_a2a_agent import HttpA2AAgent
 from ar_biz_agent_eval.agents.runner import EvaluationRunner
 from ar_biz_agent_eval.core.models import DialectEnum, DomainEnum
 from ar_biz_agent_eval.core.registry import scenario_registry
+from ar_biz_agent_eval.core.scenario import canonical_dialect, canonical_domain
 from ar_biz_agent_eval.environments.business_suite import BusinessEnvironment
 from ar_biz_agent_eval.evaluators.composite import CompositeEvaluator
 from ar_biz_agent_eval.reporting.terminal import TerminalReporter
@@ -34,6 +37,26 @@ report_app = typer.Typer(help="View and inspect generated evaluation reports")
 app.add_typer(report_app, name="report")
 
 console = Console()
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        console.print(f"ar-biz-agent-eval {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def cli_callback(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        help="Show package version and exit.",
+        callback=_version_callback,
+        is_eager=True,
+    ),
+) -> None:
+    """Arabic Business AI Agent Benchmark CLI."""
 
 
 def _ensure_scenarios_loaded():
@@ -74,7 +97,7 @@ def run_benchmark(
     scenario_id: Optional[str] = typer.Option(None, "--scenario", "-s", help="Specific scenario ID (e.g. ARAB-SCEN-001)"),
     dialect: Optional[str] = typer.Option(None, "--dialect", "-d", help="Filter by dialect: msa, khaleeji, masri, shami, code_switching"),
     domain: Optional[str] = typer.Option(None, "--domain", help="Filter by domain: procurement, sales, billing, support"),
-    agent_type: str = typer.Option("mock", "--agent", "-a", help="Agent adapter: mock, mock-faulty, mock-blunt, openai, gemini, anthropic, http"),
+    agent_type: str = typer.Option("mock", "--agent", "-a", help="Agent adapter: mock, mock-faulty, mock-blunt, mock-hallucinated, openrouter, openai, gemini, anthropic, http"),
     model_name: Optional[str] = typer.Option(None, "--model", "-m", help="Model name identifier"),
     output_dir: str = typer.Option("./reports", "--report-dir", help="Directory to export Markdown, JSON, and HTML reports"),
 ):
@@ -87,9 +110,11 @@ def run_benchmark(
     if scenario_id:
         scenarios = [s for s in scenarios if s.id.lower() == scenario_id.lower()]
     if dialect:
-        scenarios = [s for s in scenarios if s.dialect.value.lower() == dialect.lower()]
+        target_dialect = canonical_dialect(dialect)
+        scenarios = [s for s in scenarios if s.canonical_dialect == target_dialect]
     if domain:
-        scenarios = [s for s in scenarios if s.domain.value.lower() == domain.lower()]
+        target_domain = canonical_domain(domain)
+        scenarios = [s for s in scenarios if s.canonical_domain == target_domain]
 
     if not scenarios:
         console.print(f"[red]No scenarios found matching filters (id={scenario_id}, dialect={dialect}, domain={domain}).[/red]")
@@ -143,9 +168,11 @@ def list_scenarios(
     scenarios = scenario_registry.list_all()
 
     if dialect:
-        scenarios = [s for s in scenarios if s.dialect.value.lower() == dialect.lower()]
+        target_dialect = canonical_dialect(dialect)
+        scenarios = [s for s in scenarios if s.canonical_dialect == target_dialect]
     if domain:
-        scenarios = [s for s in scenarios if s.domain.value.lower() == domain.lower()]
+        target_domain = canonical_domain(domain)
+        scenarios = [s for s in scenarios if s.canonical_domain == target_domain]
 
     table = Table(title="Curated Arabic Business Benchmark Scenarios", header_style="bold cyan")
     table.add_column("Scenario ID", style="bold", no_wrap=True)
@@ -220,6 +247,53 @@ def show_scenario(scenario_id: str = typer.Argument(..., help="Scenario ID to in
     inspect_scenario(scenario_id)
 
 
+@scenarios_app.command(name="stats")
+def scenario_stats() -> None:
+    """Display scenario coverage matrix across Arabic dialects, domains, and difficulties."""
+    _ensure_scenarios_loaded()
+    scenarios = scenario_registry.list_all()
+
+    dialects = ["msa", "khaleeji", "masri", "shami", "code_switching"]
+    domains = ["procurement", "sales", "billing", "support"]
+    extra_dialects = sorted({s.canonical_dialect for s in scenarios} - set(dialects))
+    extra_domains = sorted({s.canonical_domain for s in scenarios} - set(domains))
+    all_dialects = dialects + extra_dialects
+    all_domains = domains + extra_domains
+
+    matrix: Counter[tuple[str, str]] = Counter(
+        (s.canonical_dialect, s.canonical_domain) for s in scenarios
+    )
+    diff_counts = Counter(s.difficulty for s in scenarios)
+
+    table = Table(title="Benchmark Coverage Matrix (Dialect × Canonical Domain)", header_style="bold cyan")
+    table.add_column("Dialect", style="magenta", no_wrap=True)
+    for dom in all_domains:
+        table.add_column(dom, justify="right", style="blue")
+    table.add_column("Total", justify="right", style="bold")
+
+    col_totals = Counter()
+    for dial in all_dialects:
+        row_total = 0
+        row_cells = []
+        for dom in all_domains:
+            c = matrix[(dial, dom)]
+            col_totals[dom] += c
+            row_total += c
+            row_cells.append(str(c))
+        table.add_row(dial, *row_cells, str(row_total))
+
+    table.add_section()
+    table.add_row(
+        "[bold]Total[/bold]",
+        *(f"[bold]{col_totals[dom]}[/bold]" for dom in all_domains),
+        f"[bold]{len(scenarios)}[/bold]",
+    )
+
+    console.print(table)
+    diff_summary = ", ".join(f"{k}: {v}" for k, v in sorted(diff_counts.items()))
+    console.print(f"Total scenarios: [bold]{len(scenarios)}[/bold] | Difficulty breakdown: {diff_summary}\n")
+
+
 @report_app.command(name="view")
 def view_report(report_path: str = typer.Argument(..., help="Path to markdown or json report")):
     """View evaluation report summary directly in the terminal."""
@@ -235,12 +309,28 @@ def view_report(report_path: str = typer.Argument(..., help="Path to markdown or
         import json
         data = json.loads(content)
         meta = data.get("metadata", {})
+        overall_caas = meta.get("overall_caas", meta.get("average_score", 0.0))
+        pass_rate = meta.get("pass_rate_percent")
+        timestamp = meta.get("generated_at") or meta.get("timestamp") or "N/A"
+        bench_ver = meta.get("benchmark_version")
+
+        lines = [
+            f"[bold cyan]Agent:[/bold cyan] {meta.get('agent_name')} ({meta.get('model_name')})",
+        ]
+        if bench_ver:
+            lines.append(f"[bold cyan]Benchmark Version:[/bold cyan] {bench_ver}")
+        lines.append(f"[bold cyan]Total Scenarios:[/bold cyan] {meta.get('total_scenarios')}")
+        if pass_rate is not None:
+            lines.append(
+                f"[bold cyan]Passed Scenarios:[/bold cyan] {meta.get('passed_scenarios')} ({pass_rate:.2f}%)"
+            )
+        else:
+            lines.append(f"[bold cyan]Passed Scenarios:[/bold cyan] {meta.get('passed_scenarios')}")
+        lines.append(f"[bold cyan]Average CAAS:[/bold cyan] {overall_caas:.4f}")
+        lines.append(f"[bold cyan]Timestamp:[/bold cyan] {timestamp}")
+
         console.print(Panel(
-            f"[bold cyan]Agent:[/bold cyan] {meta.get('agent_name')} ({meta.get('model_name')})\n"
-            f"[bold cyan]Total Scenarios:[/bold cyan] {meta.get('total_scenarios')}\n"
-            f"[bold cyan]Passed Scenarios:[/bold cyan] {meta.get('passed_scenarios')}\n"
-            f"[bold cyan]Average Score:[/bold cyan] {meta.get('average_score', 0):.2f}\n"
-            f"[bold cyan]Timestamp:[/bold cyan] {meta.get('timestamp')}",
+            "\n".join(lines),
             title=f"Report Summary: {p.name}",
             border_style="green",
         ))

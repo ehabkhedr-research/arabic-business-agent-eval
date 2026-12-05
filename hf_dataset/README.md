@@ -29,6 +29,7 @@ configs:
 - **Author:** Ehab Khedr Fathy ([ORCID: 0009-0004-9996-5407](https://orcid.org/0009-0004-9996-5407))
 - **Portal:** [ehabkhedr.com](https://ehabkhedr.com)
 - **Code Repository (Apache-2.0):** [github.com/ehabkhedr-research/arabic-business-agent-eval](https://github.com/ehabkhedr-research/arabic-business-agent-eval)
+- **Live Leaderboard Space:** [huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard](https://huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard)
 - **Dataset License:** CC-BY-4.0
 
 ## Dataset Composition (160 Scenarios)

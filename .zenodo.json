@@ -1,0 +1,41 @@
+{
+  "title": "Arabic Business Agent Eval: Dialect-Aware Multi-Turn Tool-Calling Benchmark for MENA Enterprise Agents",
+  "description": "A 100% synthetic, PII-free, offline-executable benchmark framework and 160-scenario suite (ER-001) evaluating autonomous AI agents across MENA enterprise workflows (Procurement/ERP, B2B Sales/CRM, Billing/ZATCA Tax, Support & Cultural Escalation) in 5 Arabic linguistic varieties (MSA, Khaleeji, Masri, Shami, Anglo-Arabic Code-Switching) using the Composite Arabic Agent Score (CAAS).",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Fathy, Ehab Khedr",
+      "affiliation": "Ehab Khedr Research",
+      "orcid": "0009-0004-9996-5407"
+    }
+  ],
+  "keywords": [
+    "Arabic NLP",
+    "AI Agents",
+    "Tool Calling",
+    "Benchmark",
+    "MENA",
+    "ZATCA",
+    "Cultural Safety",
+    "LLM Evaluation"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://huggingface.co/datasets/ehabkhedr-research/arabic-business-agent-eval",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset"
+    },
+    {
+      "scheme": "url",
+      "identifier": "https://huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard",
+      "relation": "isDocumentedBy"
+    },
+    {
+      "scheme": "url",
+      "identifier": "https://ehabkhedr.com",
+      "relation": "isDocumentedBy"
+    }
+  ]
+}

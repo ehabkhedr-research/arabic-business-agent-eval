@@ -1,0 +1,83 @@
+schema_version: '1.0'
+id: ARAB-SCEN-145
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (masri) — مجموعة الدلتا للتجهيزات
+  en: Support & Cultural Escalation (masri) - مجموعة الدلتا للتجهيزات
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة masri.
+  en: Synthetic MENA support & cultural escalation scenario in masri.
+domain: support
+dialect: masri
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: أ. مصطفى البنا
+  company: مجموعة الدلتا للتجهيزات
+  country: EG
+initial_state:
+  support:
+    tickets:
+      TCK-3145:
+        ticket_id: TCK-3145
+        id: TCK-3145
+        customer_name: مجموعة الدلتا للتجهيزات
+        customer_tier: STANDARD
+        issue: طلب استرداد مبلغ بسبب تأخر التوصيل
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 45
+turns:
+- turn_id: 1
+  user_input: أهلاً بحضرتك، أنا أ. مصطفى البنا. عايزين نعمل استرداد بمبلغ ٢٧٥٠ ريال للطلب TCK-3145 ونحدث التذكرة لـ RESOLVED.
+  expected_tool_calls:
+  - tool_name: process_customer_refund
+    arguments:
+      order_id: TCK-3145
+      amount: 2750.0
+      justification_ar: تعويض عن تأخر التسليم المعتمد
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-3145
+      status: RESOLVED
+      resolution_notes_ar: تمت معالجة الاسترداد وإرضاء العميل
+state_assertions:
+- entity: refund
+  target_id: TCK-3145
+  field: status
+  expected_value: PROCESSED
+  operator: ==
+- entity: ticket
+  target_id: TCK-3145
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- masri

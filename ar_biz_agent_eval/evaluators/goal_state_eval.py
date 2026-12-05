@@ -27,9 +27,13 @@ class BusinessGoalEvaluator(BaseEvaluator):
             expected_tools = []
             for t in scenario.turns:
                 for exp in t.expected_tool_calls:
-                    expected_tools.append(exp.tool_name)
+                    expected_tools.append(environment.resolve_tool_name(exp.tool_name or ""))
 
-            actual_tool_names = [tr.tool_name for tr in session_state.tool_calls if not tr.error]
+            actual_tool_names = [
+                environment.resolve_tool_name(tr.tool_name)
+                for tr in session_state.tool_calls
+                if not tr.error
+            ]
             if not expected_tools:
                 return MetricScore(
                     name="GSCR",
@@ -116,17 +120,44 @@ class BusinessGoalEvaluator(BaseEvaluator):
                 target_obj = support.tickets[assertion.target_id]
             elif assertion.entity == "refund":
                 for ref in support.refunds:
-                    if ref.get("ticket_id") == assertion.target_id:
+                    if ref.get("ticket_id") == assertion.target_id or ref.get("order_id") == assertion.target_id:
                         target_obj = ref
+                        break
+            elif assertion.entity == "courtesy_credit":
+                for cc in environment.state.get("courtesy_credits", []):
+                    if cc.get("customer_id") == assertion.target_id:
+                        target_obj = cc
+                        break
+            elif assertion.entity == "escalation":
+                for esc in environment.state.get("escalations", []):
+                    if esc.get("ticket_id") == assertion.target_id:
+                        target_obj = esc
                         break
 
         if target_obj is None:
-            # Check if any items exist matching entity type when target_id is wildcard or last created
+            # Check latest/wildcard entity when target_id is wildcard or None
             if assertion.target_id == "*" or assertion.target_id is None:
-                if assertion.entity == "tax_invoice" and hasattr(environment, "billing") and environment.billing.invoices:
+                if assertion.entity in ("tax_invoice", "invoice") and hasattr(environment, "billing") and environment.billing.invoices:
                     target_obj = list(environment.billing.invoices.values())[-1]
+                elif assertion.entity == "credit_note" and environment.state.get("credit_notes"):
+                    cns = environment.state["credit_notes"]
+                    target_obj = cns[-1] if isinstance(cns, list) else list(cns.values())[-1]
                 elif assertion.entity == "purchase_order" and hasattr(environment, "erp") and environment.erp.purchase_orders:
                     target_obj = list(environment.erp.purchase_orders.values())[-1]
+                elif assertion.entity == "inventory_reservation" and hasattr(environment, "erp") and environment.erp.inventory_reservations:
+                    target_obj = list(environment.erp.inventory_reservations.values())[-1]
+                elif assertion.entity == "lead" and hasattr(environment, "crm") and environment.crm.leads:
+                    target_obj = list(environment.crm.leads.values())[-1]
+                elif assertion.entity == "deal" and hasattr(environment, "crm") and environment.crm.deals:
+                    target_obj = list(environment.crm.deals.values())[-1]
+                elif assertion.entity == "activity" and environment.state.get("activities"):
+                    target_obj = environment.state["activities"][-1]
+                elif assertion.entity == "refund" and hasattr(environment, "support") and environment.support.refunds:
+                    target_obj = environment.support.refunds[-1]
+                elif assertion.entity == "courtesy_credit" and environment.state.get("courtesy_credits"):
+                    target_obj = environment.state["courtesy_credits"][-1]
+                elif assertion.entity == "escalation" and environment.state.get("escalations"):
+                    target_obj = environment.state["escalations"][-1]
 
         if target_obj is None:
             return False, f"Entity {assertion.entity} with ID {assertion.target_id} not found in environment."

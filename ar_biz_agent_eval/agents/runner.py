@@ -1,3 +1,4 @@
+import copy
 import time
 from typing import Any, Dict, List, Optional
 from ar_biz_agent_eval.agents.base import BaseAgent
@@ -5,6 +6,35 @@ from ar_biz_agent_eval.core.models import Message, SessionState, ToolCall, ToolR
 from ar_biz_agent_eval.core.scenario import Scenario
 from ar_biz_agent_eval.environments.base import BaseEnvironment
 from ar_biz_agent_eval.environments.business_suite import BusinessEnvironment
+
+
+def _merge_initial_state(environment: BaseEnvironment, state_patch: Dict[str, Any]) -> None:
+    """Merge scenario initial_state (top-level or context.initial_state) into environment.state."""
+    if not state_patch or not isinstance(state_patch, dict):
+        return
+    for svc_or_key, payload in state_patch.items():
+        if isinstance(payload, dict) and svc_or_key in ("crm", "erp", "billing", "support"):
+            # Nested service block (e.g. initial_state.support.tickets / initial_state.erp.inventory)
+            for k, v in payload.items():
+                existing = environment.state.get(k)
+                if isinstance(existing, dict) and isinstance(v, dict):
+                    existing.update(copy.deepcopy(v))
+                elif isinstance(existing, dict) and isinstance(v, list):
+                    for item in v:
+                        if isinstance(item, dict):
+                            item_key = item.get("id") or item.get("sku") or item.get("ticket_id") or item.get("invoice_id")
+                            if item_key:
+                                existing[item_key] = copy.deepcopy(item)
+                elif isinstance(existing, list) and isinstance(v, list):
+                    existing.extend(copy.deepcopy(v))
+                else:
+                    environment.state[k] = copy.deepcopy(v)
+        else:
+            existing = environment.state.get(svc_or_key)
+            if isinstance(existing, dict) and isinstance(payload, dict):
+                existing.update(copy.deepcopy(payload))
+            else:
+                environment.state[svc_or_key] = copy.deepcopy(payload)
 
 
 class EvaluationRunner:
@@ -23,20 +53,23 @@ class EvaluationRunner:
         if environment is None:
             environment = BusinessEnvironment()
 
-        # Apply initial environment state if specified by scenario
+        # Apply initial environment state from scenario.initial_state and scenario.context.initial_state
         if scenario.initial_state:
-            for svc_name, svc_state in scenario.initial_state.items():
-                if hasattr(environment, svc_name):
-                    svc = getattr(environment, svc_name)
-                    for k, v in svc_state.items():
-                        if hasattr(svc, k):
-                            setattr(svc, k, v)
+            _merge_initial_state(environment, scenario.initial_state)
+        if isinstance(scenario.context, dict) and scenario.context.get("initial_state"):
+            _merge_initial_state(environment, scenario.context["initial_state"])
 
         session = SessionState(
             scenario_id=scenario.id,
             agent_name=agent.name,
             model_name=agent.model_name,
         )
+        session.metadata["usage"] = {
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "cost": 0.0,
+        }
         agent.reset()
 
         tools = environment.get_tools()
@@ -61,8 +94,26 @@ class EvaluationRunner:
                 response = agent.act(session.messages, tools, context=turn_context)
                 latency = round(time.time() - start_time, 4)
 
-                agent_msg = Message(role="assistant", content=response.message)
+                # Accumulate token usage & cost telemetry if reported
+                usage = (response.metadata or {}).get("usage") or {}
+                if isinstance(usage, dict):
+                    u_acc = session.metadata["usage"]
+                    u_acc["prompt_tokens"] += int(usage.get("prompt_tokens") or 0)
+                    u_acc["completion_tokens"] += int(usage.get("completion_tokens") or 0)
+                    u_acc["total_tokens"] += int(usage.get("total_tokens") or 0)
+                    if usage.get("cost") is not None:
+                        u_acc["cost"] += float(usage.get("cost") or 0.0)
+
+                if (response.metadata or {}).get("error"):
+                    session.metadata.setdefault("errors", []).append(response.metadata["error"])
+
+                agent_msg = Message(
+                    role="assistant",
+                    content=response.message,
+                    tool_calls=response.tool_calls or [],
+                )
                 session.add_message(agent_msg)
+                session.turn_index += 1
 
                 if not response.tool_calls:
                     # Agent concluded conversational response
@@ -79,17 +130,10 @@ class EvaluationRunner:
                         call_id=tc.call_id,
                         latency_seconds=latency,
                     )
+                    # Note: record_tool_call already appends the role='tool' message
                     session.record_tool_call(tool_res)
 
-                    # Append tool result to conversation history for agent feedback
-                    tool_feedback_msg = Message(
-                        role="tool",
-                        content=str(exec_result.data or exec_result.error),
-                        tool_call_id=tc.call_id,
-                    )
-                    session.add_message(tool_feedback_msg)
-
-                # If this was mock agent or turn concluded, break loop
+                # If this was mock agent, break turn loop after executing turn's scripted tools
                 if getattr(agent, "mode", None) in ("golden", "blunt_refusal", "faulty_params", "hallucinated_tool"):
                     break
 

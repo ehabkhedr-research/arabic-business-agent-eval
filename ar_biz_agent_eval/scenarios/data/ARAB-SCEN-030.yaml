@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: ARAB-SCEN-030
+title:
+  ar: إدارة المشتريات والمخزون (khaleeji) — شركة النخيل للتوريدات
+  en: Procurement & ERP (khaleeji) - شركة النخيل للتوريدات
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة khaleeji مع شركة النخيل للتوريدات.
+  en: Synthetic MENA procurement workflow in khaleeji for SKU-SW-02.
+domain: procurement
+dialect: khaleeji
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: فهد المطيري
+  company: شركة النخيل للتوريدات
+  country: KW
+turns:
+- turn_id: 1
+  user_input: صبحك الله بالخير، معك فهد المطيري لا هنت. أرسل لنا كتالوج الموردين لقسم networking وشيك لنا على SKU-SW-02.
+  expected_tool_calls:
+  - tool_name: get_supplier_catalog
+    arguments:
+      category: networking
+  - tool_name: check_inventory
+    arguments:
+      sku: SKU-SW-02
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- khaleeji

@@ -1,0 +1,80 @@
+schema_version: '1.0'
+id: ARAB-SCEN-151
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (shami) — شركة جبل عمان للتقنية
+  en: Support & Cultural Escalation (shami) - شركة جبل عمان للتقنية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة shami.
+  en: Synthetic MENA support & cultural escalation scenario in shami.
+domain: support
+dialect: shami
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: أ. زيد حداد
+  company: شركة جبل عمان للتقنية
+  country: JO
+initial_state:
+  support:
+    tickets:
+      TCK-2151:
+        ticket_id: TCK-2151
+        id: TCK-2151
+        customer_name: شركة جبل عمان للتقنية
+        customer_tier: VIP
+        issue: انقطاع مفاجئ في الخدمات السحابية الأساسية
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 10
+turns:
+- turn_id: 1
+  user_input: يعطيك العافية أستاذ، معك أ. زيد حداد. التذكرة TCK-2151 فيها عطل كبير، شيكلي عليها بأسرع وقت.
+  expected_tool_calls:
+  - tool_name: get_ticket
+    arguments:
+      ticket_id: TCK-2151
+- turn_id: 2
+  user_input: صعدولنا التذكرة فوراً للإدارة التنفيذية كأولوية قصوى.
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-2151
+      department: EXECUTIVE
+      urgency: CRITICAL
+      escalation_reason_ar: عطل حرج يؤثر على عمليات عميل استراتيجي
+state_assertions:
+- entity: ticket
+  target_id: TCK-2151
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- support
+- shami

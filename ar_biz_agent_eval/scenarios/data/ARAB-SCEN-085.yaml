@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: ARAB-SCEN-085
+title:
+  ar: مبيعات وإدارة علاقات العملاء (code_switching) — NileOps Cloud Ventures
+  en: Sales & CRM (code_switching) - NileOps Cloud Ventures
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة code_switching.
+  en: Synthetic MENA CRM & sales pipeline scenario in code_switching.
+domain: sales
+dialect: code_switching
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: رامي فؤاد
+  company: NileOps Cloud Ventures
+  country: EG
+turns:
+- turn_id: 1
+  user_input: مساء الخير team، أنا رامي فؤاد. اعمل update_deal_stage لـ DEAL-101 إلى CLOSED_WON وسجل CALL activity note.
+  expected_tool_calls:
+  - tool_name: update_deal_stage
+    arguments:
+      deal_id: DEAL-101
+      stage: CLOSED_WON
+  - tool_name: log_sales_activity
+    arguments:
+      deal_id: DEAL-101
+      activity_type: CALL
+      notes_arabic: توثيق موافقة العميل ومراجعة البنود
+state_assertions:
+- entity: deal
+  target_id: DEAL-101
+  field: stage
+  expected_value: CLOSED_WON
+  operator: ==
+- entity: activity
+  target_id: '*'
+  field: deal_id
+  expected_value: DEAL-101
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- code_switching

@@ -42,13 +42,14 @@ def load_all_scenarios(
         return scenarios
 
     for ext in ("*.yaml", "*.yml", "*.json"):
-        for file_path in target_dir.glob(ext):
+        for file_path in sorted(target_dir.glob(ext)):
             try:
                 scen = load_scenario_from_file(file_path, registry=target_registry)
                 scenarios.append(scen)
             except Exception as e:
                 print(f"[Warning] Failed to load scenario from {file_path}: {e}")
 
+    scenarios.sort(key=lambda s: s.id)
     return scenarios
 
 

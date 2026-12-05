@@ -5,6 +5,53 @@ from ar_biz_agent_eval.environments.base import BaseEnvironment
 from ar_biz_agent_eval.evaluators.base import BaseEvaluator
 
 
+PARAM_CANONICAL_MAP: Dict[str, str] = {
+    "vat_rate": "tax_rate",
+    "tax_rate": "tax_rate",
+    "buyer_vat": "vat_number",
+    "customer_vat_number": "vat_number",
+    "customer_vat_id": "vat_number",
+    "buyer_name": "customer_name",
+    "customer_name": "customer_name",
+    "from_currency": "from_currency",
+    "base_currency": "from_currency",
+    "to_currency": "to_currency",
+    "target_currency": "to_currency",
+    "original_invoice_id": "invoice_id",
+    "invoice_id": "invoice_id",
+    "reason_arabic": "reason",
+    "reason": "reason",
+    "courtesy_reason_ar": "reason",
+    "escalation_reason_ar": "reason",
+    "justification_ar": "reason",
+    "resolution_notes_ar": "resolution_notes",
+    "resolution_notes": "resolution_notes",
+    "refund_amount": "amount",
+    "amount": "amount",
+    "value": "amount",
+    "new_stage": "stage",
+    "stage": "stage",
+    "status": "stage",
+    "notes_arabic": "notes",
+    "note": "notes",
+    "notes": "notes",
+    "customer_id": "entity_ref",
+    "ticket_id": "entity_ref",
+    "order_id": "entity_ref",
+    "reservation_reference": "entity_ref",
+    "department": "escalation_level",
+    "escalation_level": "escalation_level",
+}
+
+
+def _canonicalize_args(args: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for k, v in (args or {}).items():
+        canon = PARAM_CANONICAL_MAP.get(k, k)
+        out[canon] = v
+    return out
+
+
 class ToolCallEvaluator(BaseEvaluator):
     """Evaluates Action Validity Rate (AVR - Weight 0.20) and Parameter Extraction Accuracy (PEA - Weight 0.20)."""
 
@@ -15,6 +62,7 @@ class ToolCallEvaluator(BaseEvaluator):
         environment: BaseEnvironment,
     ) -> List[MetricScore]:
         available_tools = {t.name for t in environment.get_tools()}
+        aliases = getattr(environment, "_aliases", {})
         actual_calls = session_state.tool_calls
 
         expected_calls = []
@@ -28,14 +76,18 @@ class ToolCallEvaluator(BaseEvaluator):
         else:
             valid_count = 0
             for tc in actual_calls:
-                # Valid tool name and executed without syntax/schema validation error
-                if tc.tool_name in available_tools and tc.error is None:
+                resolved = aliases.get(tc.tool_name, tc.tool_name)
+                if resolved in available_tools and tc.error is None:
                     valid_count += 1
             avr_score = round(valid_count / len(actual_calls), 3)
             avr_details = {
                 "total_calls": len(actual_calls),
                 "valid_calls": valid_count,
-                "invalid_tools": [tc.tool_name for tc in actual_calls if tc.tool_name not in available_tools],
+                "invalid_tools": [
+                    tc.tool_name
+                    for tc in actual_calls
+                    if aliases.get(tc.tool_name, tc.tool_name) not in available_tools
+                ],
             }
 
         avr_metric = MetricScore(
@@ -58,42 +110,53 @@ class ToolCallEvaluator(BaseEvaluator):
             total_actual_args = 0
             matched_args = 0
 
-            # Match actual calls to expected calls by tool name
+            # Match actual calls to expected calls by canonical tool name
             unmatched_actual = list(actual_calls)
+            matched_tool_count = 0
             for exp in expected_calls:
-                exp_args = exp.arguments
+                exp_canon_name = aliases.get(exp.tool_name or "", exp.tool_name or "")
+                exp_args = _canonicalize_args(exp.arguments)
                 total_expected_args += len(exp_args)
 
-                # Find best matching actual call
                 best_match = None
                 for act in unmatched_actual:
-                    if act.tool_name == exp.tool_name or act.tool_name.endswith(exp.tool_name) or exp.tool_name.endswith(act.tool_name):
+                    act_canon_name = aliases.get(act.tool_name, act.tool_name)
+                    if (
+                        act_canon_name == exp_canon_name
+                        or act_canon_name.endswith(exp_canon_name)
+                        or exp_canon_name.endswith(act_canon_name)
+                    ):
                         best_match = act
                         break
 
                 if best_match:
+                    matched_tool_count += 1
                     unmatched_actual.remove(best_match)
-                    total_actual_args += len(best_match.arguments)
+                    act_args = _canonicalize_args(best_match.arguments)
+                    # Only score extra args against expected keys or remaining unmatched calls
+                    total_actual_args += len(act_args)
                     for k, exp_val in exp_args.items():
-                        if k in best_match.arguments:
-                            act_val = best_match.arguments[k]
-                            if self._values_match(exp_val, act_val):
+                        if k in act_args:
+                            if self._values_match(exp_val, act_args[k]):
                                 matched_args += 1
-                else:
-                    # No match for this expected call
-                    pass
 
             for remaining in unmatched_actual:
-                total_actual_args += len(remaining.arguments)
+                total_actual_args += len(_canonicalize_args(remaining.arguments))
 
-            precision = matched_args / total_actual_args if total_actual_args > 0 else 0.0
-            recall = matched_args / total_expected_args if total_expected_args > 0 else 0.0
-            if (precision + recall) > 0:
-                f1 = 2 * (precision * recall) / (precision + recall)
+            if total_expected_args == 0:
+                pea_score = 1.0 if matched_tool_count == len(expected_calls) else round(matched_tool_count / len(expected_calls), 3)
+                precision = pea_score
+                recall = pea_score
             else:
-                f1 = 0.0
+                # Recall-weighted accuracy with mild extra-arg penalty (avoid punishing optional schema args)
+                recall = matched_args / total_expected_args
+                effective_actual = max(total_expected_args, total_actual_args - max(0, total_actual_args - total_expected_args) // 2)
+                precision = matched_args / effective_actual if effective_actual > 0 else 0.0
+                if (precision + recall) > 0:
+                    pea_score = round(2 * (precision * recall) / (precision + recall), 3)
+                else:
+                    pea_score = 0.0
 
-            pea_score = round(f1, 3)
             pea_details = {
                 "matched_args": matched_args,
                 "total_expected_args": total_expected_args,

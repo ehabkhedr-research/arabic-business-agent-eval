@@ -100,7 +100,7 @@ class MockCRMEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(search_def, self.search_leads)
-        self.register_tool(ToolDefinition(name="crm_search_leads", description=search_def.description, parameters=search_def.parameters), self.search_leads)
+        self.register_alias("crm_search_leads", "search_leads")
 
         # Canonical Tool: create_lead
         create_lead_def = ToolDefinition(
@@ -114,10 +114,11 @@ class MockCRMEnvironment(BaseEnvironment):
                 ToolParameter(name="country", type="string", description="Country code (SA, AE, EG, etc.)", required=False, default="SA"),
                 ToolParameter(name="source", type="string", description="Lead source", required=False, default="inbound"),
                 ToolParameter(name="notes", type="string", description="Sales notes and context", required=False, default=""),
+                ToolParameter(name="interest_domain", type="string", description="Product or domain of interest", required=False, default=""),
             ],
         )
         self.register_tool(create_lead_def, self.create_lead)
-        self.register_tool(ToolDefinition(name="crm_create_lead", description=create_lead_def.description, parameters=create_lead_def.parameters), self.create_lead)
+        self.register_alias("crm_create_lead", "create_lead")
 
         # Canonical Tool: update_lead_stage
         update_lead_def = ToolDefinition(
@@ -129,7 +130,7 @@ class MockCRMEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(update_lead_def, self.update_lead_stage)
-        self.register_tool(ToolDefinition(name="crm_update_lead_status", description=update_lead_def.description, parameters=update_lead_def.parameters), self.update_lead_stage)
+        self.register_alias("crm_update_lead_status", "update_lead_stage")
 
         # Canonical Tool: create_deal
         create_deal_def = ToolDefinition(
@@ -138,6 +139,7 @@ class MockCRMEnvironment(BaseEnvironment):
             parameters=[
                 ToolParameter(name="deal_name", type="string", description="Deal title or subject", required=True),
                 ToolParameter(name="lead_id", type="string", description="Associated lead ID", required=False, default=""),
+                ToolParameter(name="company_name", type="string", description="Customer company name", required=False, default=""),
                 ToolParameter(name="amount", type="number", description="Monetary deal value", required=False),
                 ToolParameter(name="value", type="number", description="Monetary deal value alias", required=False),
                 ToolParameter(name="currency", type="string", description="Currency code (SAR, AED, EGP, USD)", required=False, default="SAR"),
@@ -146,7 +148,19 @@ class MockCRMEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(create_deal_def, self.create_deal)
-        self.register_tool(ToolDefinition(name="crm_create_deal", description=create_deal_def.description, parameters=create_deal_def.parameters), self.create_deal)
+        self.register_alias("crm_create_deal", "create_deal")
+
+        # Canonical Tool: update_deal_stage
+        update_deal_def = ToolDefinition(
+            name="update_deal_stage",
+            description="Update CRM deal pipeline stage (QUALIFIED, PROPOSAL_SENT, NEGOTIATION, CLOSED_WON, CLOSED_LOST).",
+            parameters=[
+                ToolParameter(name="deal_id", type="string", description="Deal identifier (e.g. DEAL-101, DEAL-102)", required=True),
+                ToolParameter(name="stage", type="string", description="Target deal stage: QUALIFIED, PROPOSAL_SENT, NEGOTIATION, CLOSED_WON, CLOSED_LOST", required=True),
+            ],
+        )
+        self.register_tool(update_deal_def, self.update_deal_stage)
+        self.register_alias("crm_update_deal_stage", "update_deal_stage")
 
         # Canonical Tool: log_sales_activity
         log_act_def = ToolDefinition(
@@ -159,7 +173,7 @@ class MockCRMEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(log_act_def, self.log_sales_activity)
-        self.register_tool(ToolDefinition(name="crm_log_activity", description=log_act_def.description, parameters=log_act_def.parameters), self.log_sales_activity)
+        self.register_alias("crm_log_activity", "log_sales_activity")
 
     @property
     def leads(self) -> Dict[str, ResultDict]:
@@ -289,6 +303,29 @@ class MockCRMEnvironment(BaseEnvironment):
             "amount": actual_amount,
             "value": actual_amount,
             "currency": currency.upper(),
+        })
+
+    def update_deal_stage(
+        self,
+        deal_id: str,
+        stage: Optional[str] = None,
+        new_stage: Optional[str] = None,
+        status: Optional[str] = None,
+        **kwargs: Any,
+    ) -> ResultDict:
+        target_stage = new_stage or stage or status or "NEGOTIATION"
+        deals = self.state.setdefault("deals", {})
+        if deal_id not in deals:
+            return ResultDict({"success": False, "error": f"Deal {deal_id} not found"})
+        prev = deals[deal_id].get("stage", "QUALIFIED")
+        deals[deal_id]["stage"] = target_stage.upper()
+        deals[deal_id]["status"] = target_stage.upper()
+        return ResultDict({
+            "success": True,
+            "deal_id": deal_id,
+            "previous_stage": prev,
+            "current_stage": target_stage.upper(),
+            "stage": target_stage.upper(),
         })
 
     def log_sales_activity(

@@ -1,0 +1,71 @@
+schema_version: '1.0'
+id: ARAB-SCEN-024
+title:
+  ar: إدارة المشتريات والمخزون (msa) — مجموعة الإتقان للاستشارات
+  en: Procurement & ERP (msa) - مجموعة الإتقان للاستشارات
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة msa مع مجموعة الإتقان للاستشارات.
+  en: Synthetic MENA procurement workflow in msa for SKU-IOT-03.
+domain: procurement
+dialect: msa
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: د. هدى المنصور
+  company: مجموعة الإتقان للاستشارات
+  country: SA
+turns:
+- turn_id: 1
+  user_input: السلام عليكم، أرجو التكرم بمراجعة طلبنا التالي باسم د. هدى المنصور. نرجو حجز 5 وحدات من SKU-IOT-03 وإصدار أمر
+    شراء بسجل المورد 2050667704 وبشروط NET_30.
+  expected_tool_calls:
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-IOT-03
+      quantity: 5
+      customer_id: مجموعة الإتقان للاستشارات
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: '2050667704'
+      vendor_name: مجموعة الإتقان للاستشارات
+      items:
+      - sku: SKU-IOT-03
+        quantity: 5
+        unit_price: 350.0
+      payment_terms: NET_30
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- msa

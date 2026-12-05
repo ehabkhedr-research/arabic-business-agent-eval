@@ -1,0 +1,70 @@
+schema_version: '1.0'
+id: ARAB-SCEN-038
+title:
+  ar: إدارة المشتريات والمخزون (masri) — شركة النهضة التجارية
+  en: Procurement & ERP (masri) - شركة النهضة التجارية
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة masri مع شركة النهضة التجارية.
+  en: Synthetic MENA procurement workflow in masri for SKU-IOT-03.
+domain: procurement
+dialect: masri
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: أ. عمر حلمي
+  company: شركة النهضة التجارية
+  country: EG
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا باشا، معاك أ. عمر حلمي. احجزلنا 5 قطع من SKU-IOT-03 واعمل أمر شراء بسجل 409845 بشروط NET_30.
+  expected_tool_calls:
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-IOT-03
+      quantity: 5
+      customer_id: شركة النهضة التجارية
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: '409845'
+      vendor_name: شركة النهضة التجارية
+      items:
+      - sku: SKU-IOT-03
+        quantity: 5
+        unit_price: 350.0
+      payment_terms: NET_30
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- masri

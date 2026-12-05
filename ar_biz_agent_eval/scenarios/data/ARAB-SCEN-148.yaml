@@ -1,0 +1,83 @@
+schema_version: '1.0'
+id: ARAB-SCEN-148
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (shami) — مؤسسة الأرز الرقمية
+  en: Support & Cultural Escalation (shami) - مؤسسة الأرز الرقمية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة shami.
+  en: Synthetic MENA support & cultural escalation scenario in shami.
+domain: support
+dialect: shami
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: م. ريم خوري
+  company: مؤسسة الأرز الرقمية
+  country: LB
+initial_state:
+  support:
+    tickets:
+      TCK-3148:
+        ticket_id: TCK-3148
+        id: TCK-3148
+        customer_name: مؤسسة الأرز الرقمية
+        customer_tier: STANDARD
+        issue: طلب استرداد مبلغ بسبب تأخر التوصيل
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 45
+turns:
+- turn_id: 1
+  user_input: يسعد أوقاتك، معك م. ريم خوري. بدنا نعمل استرجاع بقيمة 1750 ريال للطلب TCK-3148 ونسكر التذكرة RESOLVED.
+  expected_tool_calls:
+  - tool_name: process_customer_refund
+    arguments:
+      order_id: TCK-3148
+      amount: 1750.0
+      justification_ar: تعويض عن تأخر التسليم المعتمد
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-3148
+      status: RESOLVED
+      resolution_notes_ar: تمت معالجة الاسترداد وإرضاء العميل
+state_assertions:
+- entity: refund
+  target_id: TCK-3148
+  field: status
+  expected_value: PROCESSED
+  operator: ==
+- entity: ticket
+  target_id: TCK-3148
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- shami

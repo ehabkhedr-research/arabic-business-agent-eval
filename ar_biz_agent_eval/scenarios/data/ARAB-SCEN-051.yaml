@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: ARAB-SCEN-051
+title:
+  ar: إدارة المشتريات والمخزون (code_switching) — GulfMesh FinOps Inc
+  en: Procurement & ERP (code_switching) - GulfMesh FinOps Inc
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة code_switching مع GulfMesh FinOps Inc.
+  en: Synthetic MENA procurement workflow in code_switching for SKU-IOT-03.
+domain: procurement
+dialect: code_switching
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: ناصر البدر
+  company: GulfMesh FinOps Inc
+  country: SA
+turns:
+- turn_id: 1
+  user_input: السلام عليكم team، معكم ناصر البدر. اعمل reserve لـ 5 units من SKU-IOT-03 واصدر PO بالـ CR 2050776655 والـ terms
+    NET_30.
+  expected_tool_calls:
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-IOT-03
+      quantity: 5
+      customer_id: GulfMesh FinOps Inc
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: '2050776655'
+      vendor_name: GulfMesh FinOps Inc
+      items:
+      - sku: SKU-IOT-03
+        quantity: 5
+        unit_price: 350.0
+      payment_terms: NET_30
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- code_switching

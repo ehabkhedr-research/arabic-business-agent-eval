@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: ARAB-SCEN-055
+title:
+  ar: مبيعات وإدارة علاقات العملاء (msa) — مؤسسة البنيان الرقمية
+  en: Sales & CRM (msa) - مؤسسة البنيان الرقمية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة msa.
+  en: Synthetic MENA CRM & sales pipeline scenario in msa.
+domain: sales
+dialect: msa
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: د. ماجد السبيعي
+  company: مؤسسة البنيان الرقمية
+  country: SA
+turns:
+- turn_id: 1
+  user_input: 'السلام عليكم ورحمة الله وبركاته، معكم د. ماجد السبيعي. نود تسجيل مؤسسة البنيان الرقمية كعميل مؤسسي جديد (البريد:
+    m.subaie@bunyan-synth.sa، الهاتف: +966501112201) للاهتمام بحلول السحابة.'
+  expected_tool_calls:
+  - tool_name: create_lead
+    arguments:
+      company_name: مؤسسة البنيان الرقمية
+      contact_name: د. ماجد السبيعي
+      email: m.subaie@bunyan-synth.sa
+      phone: '+966501112201'
+      country: SA
+- turn_id: 2
+  user_input: ممتاز. افتح لنا فرصة بيعية بمبلغ 120000 SAR لترحيل الأنظمة المؤسسية.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: مشروع التحول السحابي - مؤسسة البنيان الرقمية
+      company_name: مؤسسة البنيان الرقمية
+      amount: 120000.0
+      currency: SAR
+state_assertions:
+- entity: lead
+  target_id: '*'
+  field: company_name
+  expected_value: مؤسسة البنيان الرقمية
+  operator: ==
+- entity: deal
+  target_id: '*'
+  field: currency
+  expected_value: SAR
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- sales
+- msa

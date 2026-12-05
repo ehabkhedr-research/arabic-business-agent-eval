@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: ARAB-SCEN-023
+title:
+  ar: إدارة المشتريات والمخزون (msa) — شركة الوفاق للتقنية المتقدمة
+  en: Procurement & ERP (msa) - شركة الوفاق للتقنية المتقدمة
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة msa مع شركة الوفاق للتقنية المتقدمة.
+  en: Synthetic MENA procurement workflow in msa for SKU-SW-02.
+domain: procurement
+dialect: msa
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: م. طارق الزهراني
+  company: شركة الوفاق للتقنية المتقدمة
+  country: AE
+turns:
+- turn_id: 1
+  user_input: أهلاً بكم، معكم م. طارق الزهراني بشأن طلبنا المؤسسي. نرجو استعراض كتالوج الموردين لفئة networking والتحقق من
+    توفر SKU-SW-02.
+  expected_tool_calls:
+  - tool_name: get_supplier_catalog
+    arguments:
+      category: networking
+  - tool_name: check_inventory
+    arguments:
+      sku: SKU-SW-02
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- msa

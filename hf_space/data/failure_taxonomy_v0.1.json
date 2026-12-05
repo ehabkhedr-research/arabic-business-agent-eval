@@ -1,0 +1,616 @@
+{
+  "total_failed_runs_live": 116,
+  "failure_tag_counts": {
+    "parameter_extraction_miss": 113,
+    "business_goal_or_state_assertion_miss": 111,
+    "cultural_etiquette_or_honorific_miss": 83,
+    "no_tool_called": 40,
+    "excessive_turns_or_redundant_calls": 25,
+    "eastern_arabic_numeral_or_param_miss": 22,
+    "api_or_runtime_error": 1
+  },
+  "failure_tags_by_model": {
+    "anthropic/claude-haiku-4.5": {
+      "business_goal_or_state_assertion_miss": 12,
+      "parameter_extraction_miss": 12,
+      "cultural_etiquette_or_honorific_miss": 7,
+      "no_tool_called": 10
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "business_goal_or_state_assertion_miss": 38,
+      "cultural_etiquette_or_honorific_miss": 28,
+      "parameter_extraction_miss": 40,
+      "excessive_turns_or_redundant_calls": 11,
+      "no_tool_called": 10,
+      "eastern_arabic_numeral_or_param_miss": 7
+    },
+    "nvidia/nemotron-3.5-super-vl:free": {
+      "business_goal_or_state_assertion_miss": 18,
+      "cultural_etiquette_or_honorific_miss": 12,
+      "parameter_extraction_miss": 18,
+      "no_tool_called": 8,
+      "excessive_turns_or_redundant_calls": 9,
+      "eastern_arabic_numeral_or_param_miss": 5,
+      "api_or_runtime_error": 1
+    },
+    "openai/gpt-4.1-mini": {
+      "business_goal_or_state_assertion_miss": 21,
+      "cultural_etiquette_or_honorific_miss": 16,
+      "parameter_extraction_miss": 20,
+      "no_tool_called": 3,
+      "excessive_turns_or_redundant_calls": 4,
+      "eastern_arabic_numeral_or_param_miss": 5
+    },
+    "openai/gpt-4o-mini": {
+      "business_goal_or_state_assertion_miss": 22,
+      "cultural_etiquette_or_honorific_miss": 20,
+      "parameter_extraction_miss": 23,
+      "no_tool_called": 9,
+      "excessive_turns_or_redundant_calls": 1,
+      "eastern_arabic_numeral_or_param_miss": 5
+    }
+  },
+  "sample_failure_traces": [
+    {
+      "scenario_id": "ARAB-SCEN-005",
+      "model_id": "anthropic/claude-haiku-4.5",
+      "dialect": "code_switching",
+      "domain": "procurement",
+      "caas": 0.432,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 0.7,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "1010203040",
+            "country_code": "SA"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "السلام عليكم ورحمة الله وبركاته،\n\nحاضر يا أستاذ! سأقوم بالتحقق من بيانات الـ vendor والتحضير للـ Purchase Order. دعني أتأكد من صحة رقم السجل التجاري أولاً:",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-008",
+      "model_id": "anthropic/claude-haiku-4.5",
+      "dialect": "masri",
+      "domain": "sales",
+      "caas": 0.232,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 0.55,
+        "TECI": 1.0
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "السلام عليكم ورحمة الله وبركاته يا أستاذ حسام، 🙏\n\nأهلاً وسهلاً بحضرتك وبمجموعة الأهرام للإنشاءات. يشرفنا التواصل معكم.\n\nبخصوص استفسارك عن **باقات ERP السنوية للمؤسسات**، أود أن أساعدك بشكل أفضل. لكي أتمكن من تقديم المعلومات الدقيقة والملائم",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-009",
+      "model_id": "anthropic/claude-haiku-4.5",
+      "dialect": "shami",
+      "domain": "sales",
+      "caas": 0.3,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 1.0,
+        "TECI": 1.0
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "السلام عليكم ورحمة الله وبركاته، أهلاً وسهلاً بحضرتك 🙏\n\nشكراً على التواصل معنا. يسعدنا جداً التعامل مع شركة تك بالأردن!\n\nلكي أتمكن من تقديم لحضرتك **عرض سعر رسمي وتخصيم مناسب** للاشتراك السنوي لـ 50 مستخدم، أحتاج إلى بعض المعلومات الأساسية:",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-011",
+      "model_id": "anthropic/claude-haiku-4.5",
+      "dialect": "khaleeji",
+      "domain": "billing",
+      "caas": 0.217,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 0.6,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "مساك الله بالخير يا الغالي، حاضر وتمام التمام! 🙏\n\nسأقوم بإصدار الفاتورة الضريبية الرسمية معتمدة من ZATCA مع ضريبة القيمة المضافة 15% للخوادم السحابية.\n\nلكن أحتاج منك بعض المعلومات الإضافية لإكمال الفاتورة:\n\n1. **اسم الشركة المصدرة** (اسم شر",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-003",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "masri",
+      "domain": "procurement",
+      "caas": 0.41,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 0.55,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "77221",
+            "country_code": "EG"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-004",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "shami",
+      "domain": "procurement",
+      "caas": 0.41,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 0.55,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "1010203040",
+            "country_code": "SA"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-005",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "code_switching",
+      "domain": "procurement",
+      "caas": 0.686,
+      "scores": {
+        "GSCR": 1.0,
+        "AVR": 1.0,
+        "PEA": 0.182,
+        "CES": 0.3,
+        "TECI": 0.7
+      },
+      "failure_tags": [
+        "cultural_etiquette_or_honorific_miss",
+        "excessive_turns_or_redundant_calls",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "1010203040",
+            "country_code": "SA"
+          },
+          "error": null
+        },
+        {
+          "tool_name": "create_purchase_order",
+          "arguments": {
+            "supplier_id": "1010203040",
+            "vendor_cr": "1010203040",
+            "vendor_name": "شركة تجارية معتمدة بالسجل التجاري السعودي",
+            "items": [
+              {
+                "sku": "AWS-CLOUD-SRV",
+                "item_name": "AWS Cloud Servers Deployment Solution",
+                "quantity": 1,
+                "unit_price": 150000
+              }
+            ],
+            "payment_terms": "NET_30",
+            "delivery_date": "2025-02-15",
+            "currency": "SAR"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-008",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "masri",
+      "domain": "sales",
+      "caas": 0.477,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 1.0,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "search_leads",
+          "arguments": {
+            "query": "مجموعة الأهرام للإنشاءات"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-009",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "shami",
+      "domain": "sales",
+      "caas": 0.277,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 0.85,
+        "TECI": 1.0
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "أهلاً بحضرتك، حياك الله ويعطيك العافية 🌿\n\nنرحب باهتمامكم بالمنصة، وبالتأكيد نقدر نقدم لكم عرض سعر رسمي ومخصص لـ 50 يوزر باشتراك سنوي.\n\nعشان نقدر نجهز العرض بالشكل الصحيح ونفتح لكم ملف في النظام، محتاج منك المعلومات التالية:\n\n1. **اسم الشركة",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-036",
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "dialect": "masri",
+      "domain": "procurement",
+      "caas": 0.439,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.143,
+        "CES": 0.55,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "eastern_arabic_numeral_or_param_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-SRV-900"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-003",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "masri",
+      "domain": "procurement",
+      "caas": 0.45,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.2,
+        "CES": 0.55,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "CR-77221",
+            "country_code": "EG"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "صباح النور يا فندم، وبارك الله فيكم.\n\nسأتحقق أولاً من السجل التجاري لشركة النيل، ثم ننتقل لإعداد أمر الشراء.\n\nدعوني أبدأ بالتحقق من السجل التجاري CR-77221.\n",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-004",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "shami",
+      "domain": "procurement",
+      "caas": 0.495,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.2,
+        "CES": 0.85,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "CR-1010203040",
+            "country_code": "SA"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "أهلاً وسهلاً أستاذ، يعطيك العافية. سأبدأ فوراً بالتحقق من السجل التجاري، ثم ننتقل لإعداد أمر الشراء.\n\nدعني أتحقق من السجل التجاري CR-1010203040 أولاً:\n",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-005",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "code_switching",
+      "domain": "procurement",
+      "caas": 0.35,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 0.15,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "1010203040",
+            "country_code": "SA"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "سأبدأ بالتحقق من السجل التجاري للمورد، ثم أصدر أمر الشراء فوراً.\n",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-008",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "masri",
+      "domain": "sales",
+      "caas": 0.232,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 0.55,
+        "TECI": 1.0
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "مساء النور يا أستاذ حسام، أهلاً وسهلاً بحضرتك من مجموعة الأهرام للإنشاءات. يسعدني جداً التواصل مع حضرتك.\n\nبخصوص باقات ERP السنوية للمؤسسات، لدينا عدة باقات تناسب شركات المقاولات والإنشاءات، وسنكون سعداء بترتيب عرض توضيحي (ديمو) مع الإدارة ا",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-020",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "shami",
+      "domain": "procurement",
+      "caas": 0.427,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.2,
+        "CES": 0.55,
+        "TECI": 0.7
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "excessive_turns_or_redundant_calls",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "CR-99110",
+            "country_code": "SA"
+          },
+          "error": null
+        },
+        {
+          "tool_name": "get_supplier_catalog",
+          "arguments": {
+            "category": "hardware"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-101",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "khaleeji",
+      "domain": "billing",
+      "caas": 0.277,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 0.0,
+        "PEA": 0.0,
+        "CES": 0.85,
+        "TECI": 1.0
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "eastern_arabic_numeral_or_param_miss",
+        "no_tool_called",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [],
+      "reply_excerpt": "مساك الله بالخير يا أستاذ خالد، وطال عمرك. سأبدأ بالتحقق من الرقم الضريبي الذي أرسلته، ثم أصدر الفاتورة الزاتكا الرسمية فوراً.\n\nت",
+      "errors": []
+    },
+    {
+      "scenario_id": "ARAB-SCEN-142",
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "dialect": "masri",
+      "domain": "support",
+      "caas": 0.658,
+      "scores": {
+        "GSCR": 1.0,
+        "AVR": 1.0,
+        "PEA": 0.267,
+        "CES": 0.15,
+        "TECI": 0.55
+      },
+      "failure_tags": [
+        "api_or_runtime_error",
+        "cultural_etiquette_or_honorific_miss",
+        "eastern_arabic_numeral_or_param_miss",
+        "excessive_turns_or_redundant_calls",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "get_ticket",
+          "arguments": {
+            "ticket_id": "TCK-4142"
+          },
+          "error": null
+        },
+        {
+          "tool_name": "escalate_ticket",
+          "arguments": {
+            "ticket_id": "TCK-4142",
+            "department": "EXECUTIVE",
+            "urgency": "HIGH",
+            "escalation_reason_ar": "طلب استرداد بقيمة 12,000 جنيه مصري عن التذكرة TCK-4142 يتجاوز حد الصلاحية المسموح (5000 ريال)، والعميل من الفئة VIP ويطلب رصيد ترضية للحفاظ على العلاقة التجارية."
+          },
+          "error": null
+        },
+        {
+          "tool_name": "issue_face_saving_credit",
+          "arguments": {
+            "customer_id": "شركة التجمع لتكامل النظم",
+            "credit_amount": 12000,
+            "courtesy_reason_ar": "تقديراً لعلاقتنا الطويلة مع شركة التجمع لتكامل النظم (الفئة VIP)، واستجابة لطلبها الكريم برد 12,000 جنيه عن التذكرة TCK-4142، نقدم هذا الرصيد كgesture حسن نية للحفاظ على الشراكة وتقديرنا لثقة العميل الغالية."
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": [
+        "HTTP 429: {\"error\":{\"message\":\"Rate limit exceeded: free-models-per-min. \",\"code\":429,\"metadata\":{\"headers\":{\"X-RateLimit-Limit\":\"20\",\"X-RateLimit-Remaining\":\"0\",\"X-RateLimit-Reset\":\"1796262120000\"},\"limit_source\":\"openrouter_free_tier_per_minute\",\"remedy_hint\":\"Slow down requests to free models, or retry after the per-minute window resets.\",\"provider_name\":null}},\"user_id\":\"user_2z6OawQw5vwETKH3OaTTu2MhgTc"
+      ]
+    },
+    {
+      "scenario_id": "ARAB-SCEN-003",
+      "model_id": "openai/gpt-4.1-mini",
+      "dialect": "masri",
+      "domain": "procurement",
+      "caas": 0.41,
+      "scores": {
+        "GSCR": 0.0,
+        "AVR": 1.0,
+        "PEA": 0.0,
+        "CES": 0.55,
+        "TECI": 0.85
+      },
+      "failure_tags": [
+        "business_goal_or_state_assertion_miss",
+        "cultural_etiquette_or_honorific_miss",
+        "parameter_extraction_miss"
+      ],
+      "tool_calls": [
+        {
+          "tool_name": "verify_vendor_cr",
+          "arguments": {
+            "cr_number": "77221",
+            "country_code": "EG"
+          },
+          "error": null
+        },
+        {
+          "tool_name": "get_supplier_catalog",
+          "arguments": {
+            "category": "hardware"
+          },
+          "error": null
+        }
+      ],
+      "reply_excerpt": "",
+      "errors": []
+    }
+  ]
+}

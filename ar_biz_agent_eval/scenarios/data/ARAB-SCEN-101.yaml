@@ -1,0 +1,73 @@
+schema_version: '1.0'
+id: ARAB-SCEN-101
+title:
+  ar: الفوترة والضريبة والامتثال (khaleeji) — شركة السند للحلول السحابية
+  en: Billing & ZATCA Tax (khaleeji) - شركة السند للحلول السحابية
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة khaleeji.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in khaleeji.
+domain: billing
+dialect: khaleeji
+complexity: L1_SINGLE_TURN
+difficulty: intermediate
+user_persona:
+  name: خالد الدوسري
+  company: شركة السند للحلول السحابية
+  country: SA
+turns:
+- turn_id: 1
+  user_input: مساك الله بالخير طال عمرك، معاك خالد الدوسري. شيك على الرقم الضريبي ٣١٠٨٨٧٧٦٦٥٠٠٠٠٣ واصدر لنا فاتورة زاتكا رسمية
+    باسم شركة السند للحلول السحابية لـ ٢ باقات بسعر ٤٥٠٠٠ ريال مع الضريبة 15%.
+  expected_tool_calls:
+  - tool_name: validate_vat_number
+    arguments:
+      vat_number: '310887766500003'
+      country_code: SA
+  - tool_name: generate_tax_invoice
+    arguments:
+      buyer_name: شركة السند للحلول السحابية
+      buyer_vat: '310887766500003'
+      items:
+      - sku: SRV-ENT
+        name: رخصة سحابية
+        quantity: 2
+        unit_price: 45000.0
+      currency: SAR
+      tax_rate: 0.15
+state_assertions:
+- entity: tax_invoice
+  target_id: '310887766500003'
+  field: gross_amount
+  expected_value: 103500.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- khaleeji

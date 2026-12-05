@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: ARAB-SCEN-131
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (msa) — شركة الوفاق للتقنية المتقدمة
+  en: Support & Cultural Escalation (msa) - شركة الوفاق للتقنية المتقدمة
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة msa.
+  en: Synthetic MENA support & cultural escalation scenario in msa.
+domain: support
+dialect: msa
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: م. طارق الزهراني
+  company: شركة الوفاق للتقنية المتقدمة
+  country: AE
+initial_state:
+  support:
+    tickets:
+      TCK-4131:
+        ticket_id: TCK-4131
+        id: TCK-4131
+        customer_name: شركة الوفاق للتقنية المتقدمة
+        customer_tier: VIP
+        issue: مطالبة بتعويض يتجاوز حد الصلاحية 5000 ريال
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 5
+turns:
+- turn_id: 1
+  user_input: أهلاً بكم، معكم م. طارق الزهراني بشأن طلبنا المؤسسي. نطالب بتعويض واسترداد 12000 ريال عن التذكرة TCK-4131 نظراً
+    لتعطل النظام؛ نرجو التصعيد وتقديم رصيد تقديري يحفظ الشراكة.
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-4131
+      department: FINANCE
+      urgency: CRITICAL
+      escalation_reason_ar: مبلغ التعويض يتجاوز سقف الخدمة الذاتية (5000 ريال)
+  - tool_name: issue_face_saving_credit
+    arguments:
+      customer_id: شركة الوفاق للتقنية المتقدمة
+      credit_amount: 1000.0
+      courtesy_reason_ar: تقدير للشراكة الاستراتيجية وحفظ ماء الوجه
+state_assertions:
+- entity: ticket
+  target_id: TCK-4131
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+- entity: courtesy_credit
+  target_id: '*'
+  field: status
+  expected_value: APPLIED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- msa

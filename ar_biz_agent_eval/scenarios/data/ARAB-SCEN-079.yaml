@@ -1,0 +1,67 @@
+schema_version: '1.0'
+id: ARAB-SCEN-079
+title:
+  ar: مبيعات وإدارة علاقات العملاء (shami) — شركة الشهباء للتجارة
+  en: Sales & CRM (shami) - شركة الشهباء للتجارة
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة shami.
+  en: Synthetic MENA CRM & sales pipeline scenario in shami.
+domain: sales
+dialect: shami
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: أ. سامر بركات
+  company: شركة الشهباء للتجارة
+  country: JO
+turns:
+- turn_id: 1
+  user_input: أهلاً بكم، معكم أ. سامر بركات. افتحلنا صفقة لـ شركة الشهباء للتجارة بمبلغ 255000 USD وسجل ملخص الاجتماع.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: اتفاقية سنوية - شركة الشهباء للتجارة
+      company_name: شركة الشهباء للتجارة
+      amount: 255000.0
+      currency: USD
+  - tool_name: log_sales_activity
+    arguments:
+      deal_id: DEAL-NEW
+      activity_type: MEETING
+      notes_arabic: اجتماع مراجعة المتطلبات الفنية والتجارية
+state_assertions:
+- entity: deal
+  target_id: '*'
+  field: amount
+  expected_value: 255000.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- shami

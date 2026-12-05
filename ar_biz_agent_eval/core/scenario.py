@@ -247,16 +247,26 @@ class Scenario(BaseModel):
                 self.turns[0].expected_tool_calls = list(self.expected_outcomes.mandatory_tool_calls)
             elif len(self.turns) > 1 and all(not t.expected_tool_calls for t in self.turns):
                 remaining_calls = list(self.expected_outcomes.mandatory_tool_calls)
+                # Pass 1: exact expected_intent match
                 for t in self.turns:
-                    t_text = f"{t.expected_intent or ''} {t.user_input or ''}"
+                    intent = (t.expected_intent or "").lower()
                     assigned = []
-                    for c in remaining_calls:
-                        target = c.target_name or c.tool_name or ""
-                        if target.lower() in t_text.lower() or any(w in t_text.lower() for w in target.split("_")):
+                    for c in list(remaining_calls):
+                        target = (c.target_name or c.tool_name or "").lower()
+                        if target and (intent == target or target in intent):
                             assigned.append(c)
-                    for c in assigned:
-                        remaining_calls.remove(c)
+                            remaining_calls.remove(c)
                     t.expected_tool_calls = assigned
+                # Pass 2: keyword fallback for any unassigned tool calls
+                if remaining_calls:
+                    for t in self.turns:
+                        t_text = f"{t.expected_intent or ''} {t.user_input or ''}".lower()
+                        for c in list(remaining_calls):
+                            target = (c.target_name or c.tool_name or "").lower()
+                            tokens = [w for w in target.split("_") if len(w) > 2]
+                            if any(w in t_text for w in tokens):
+                                t.expected_tool_calls.append(c)
+                                remaining_calls.remove(c)
                 if remaining_calls and self.turns:
                     self.turns[-1].expected_tool_calls.extend(remaining_calls)
 

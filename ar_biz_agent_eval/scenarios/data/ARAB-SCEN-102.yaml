@@ -1,0 +1,60 @@
+schema_version: '1.0'
+id: ARAB-SCEN-102
+title:
+  ar: الفوترة والضريبة والامتثال (khaleeji) — مجموعة الواحة التجارية
+  en: Billing & ZATCA Tax (khaleeji) - مجموعة الواحة التجارية
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة khaleeji.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in khaleeji.
+domain: billing
+dialect: khaleeji
+complexity: L2_MULTI_TURN
+difficulty: hard
+user_persona:
+  name: حمد المزروعي
+  company: مجموعة الواحة التجارية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: حياك الله يا الغالي، أخوك حمد المزروعي. كم يطلع مبلغ 10000 دولار بعملة EGP؟ احسب سعر الصرف وبعدها ضريبة 14%.
+  expected_tool_calls:
+  - tool_name: get_exchange_rate
+    arguments:
+      from_currency: USD
+      to_currency: EGP
+  - tool_name: calculate_vat
+    arguments:
+      amount: 485000.0
+      tax_rate: 0.14
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- khaleeji

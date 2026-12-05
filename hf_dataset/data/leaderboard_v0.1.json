@@ -1,0 +1,536 @@
+{
+  "benchmark": "arabic-business-agent-eval",
+  "version": "0.1.0",
+  "generated_at": "2026-12-03T01:59:32Z",
+  "total_live_cost_usd": 1.24039,
+  "models": [
+    {
+      "model_id": "openai/gpt-4.1-mini",
+      "is_baseline_mock": false,
+      "scenarios": 160,
+      "passed": 139,
+      "pass_rate": 0.8688,
+      "caas": 0.8146,
+      "GSCR": 0.8938,
+      "AVR": 0.9812,
+      "PEA": 0.6958,
+      "CES": 0.6253,
+      "TECI": 0.7825,
+      "avg_latency_s": 7.124,
+      "total_tokens": 898277,
+      "total_cost_usd": 0.23695,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 0.9062,
+          "caas": 0.8241
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.8125,
+          "caas": 0.8262
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.8438,
+          "caas": 0.7906
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 0.8562
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.7812,
+          "caas": 0.7762
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 0.875,
+          "caas": 0.8368
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.875,
+          "caas": 0.8233
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.95,
+          "caas": 0.833
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.775,
+          "caas": 0.7656
+        }
+      }
+    },
+    {
+      "model_id": "nvidia/nemotron-3.5-super-vl:free",
+      "is_baseline_mock": false,
+      "scenarios": 158,
+      "passed": 138,
+      "pass_rate": 0.8734,
+      "caas": 0.8001,
+      "GSCR": 0.8987,
+      "AVR": 0.9494,
+      "PEA": 0.6983,
+      "CES": 0.6158,
+      "TECI": 0.7237,
+      "avg_latency_s": 20.172,
+      "total_tokens": 2445085,
+      "total_cost_usd": 0.0,
+      "api_errors": 3,
+      "by_dialect": {
+        "code_switching": {
+          "n": 31,
+          "pass_rate": 0.9032,
+          "caas": 0.7911
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.8438,
+          "caas": 0.8086
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.875,
+          "caas": 0.8123
+        },
+        "msa": {
+          "n": 31,
+          "pass_rate": 0.9355,
+          "caas": 0.8057
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.8125,
+          "caas": 0.7825
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 38,
+          "pass_rate": 0.8947,
+          "caas": 0.8314
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.9,
+          "caas": 0.819
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.925,
+          "caas": 0.8171
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.775,
+          "caas": 0.7343
+        }
+      }
+    },
+    {
+      "model_id": "openai/gpt-4o-mini",
+      "is_baseline_mock": false,
+      "scenarios": 160,
+      "passed": 137,
+      "pass_rate": 0.8562,
+      "caas": 0.7854,
+      "GSCR": 0.8906,
+      "AVR": 0.9437,
+      "PEA": 0.6751,
+      "CES": 0.4984,
+      "TECI": 0.7984,
+      "avg_latency_s": 4.682,
+      "total_tokens": 876613,
+      "total_cost_usd": 0.09443,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 0.9062,
+          "caas": 0.8178
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.875,
+          "caas": 0.8291
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.8125,
+          "caas": 0.7564
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 0.9375,
+          "caas": 0.806
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.75,
+          "caas": 0.7176
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 0.875,
+          "caas": 0.8019
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.925,
+          "caas": 0.8384
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.875,
+          "caas": 0.7714
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.75,
+          "caas": 0.7298
+        }
+      }
+    },
+    {
+      "model_id": "anthropic/claude-haiku-4.5",
+      "is_baseline_mock": false,
+      "scenarios": 61,
+      "passed": 49,
+      "pass_rate": 0.8033,
+      "caas": 0.7656,
+      "GSCR": 0.8033,
+      "AVR": 0.8361,
+      "PEA": 0.6161,
+      "CES": 0.7459,
+      "TECI": 0.8156,
+      "avg_latency_s": 8.629,
+      "total_tokens": 733307,
+      "total_cost_usd": 0.90901,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 11,
+          "pass_rate": 0.7273,
+          "caas": 0.7635
+        },
+        "khaleeji": {
+          "n": 13,
+          "pass_rate": 0.8462,
+          "caas": 0.7958
+        },
+        "masri": {
+          "n": 11,
+          "pass_rate": 0.8182,
+          "caas": 0.7575
+        },
+        "msa": {
+          "n": 16,
+          "pass_rate": 0.875,
+          "caas": 0.7839
+        },
+        "shami": {
+          "n": 10,
+          "pass_rate": 0.7,
+          "caas": 0.708
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 5,
+          "pass_rate": 0.8,
+          "caas": 0.7636
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.85,
+          "caas": 0.802
+        },
+        "sales": {
+          "n": 12,
+          "pass_rate": 0.75,
+          "caas": 0.7295
+        },
+        "support": {
+          "n": 4,
+          "pass_rate": 0.5,
+          "caas": 0.5118
+        }
+      }
+    },
+    {
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "is_baseline_mock": false,
+      "scenarios": 160,
+      "passed": 120,
+      "pass_rate": 0.75,
+      "caas": 0.7524,
+      "GSCR": 0.7875,
+      "AVR": 0.9375,
+      "PEA": 0.6227,
+      "CES": 0.6278,
+      "TECI": 0.7328,
+      "avg_latency_s": 23.243,
+      "total_tokens": 2383580,
+      "total_cost_usd": 0.0,
+      "api_errors": 1,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 0.7812,
+          "caas": 0.7835
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.8125,
+          "caas": 0.7752
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.6875,
+          "caas": 0.738
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 0.8125,
+          "caas": 0.7611
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.6562,
+          "caas": 0.7041
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 0.825,
+          "caas": 0.7733
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.65,
+          "caas": 0.7235
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.775,
+          "caas": 0.7838
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.75,
+          "caas": 0.729
+        }
+      }
+    },
+    {
+      "model_id": "mock/golden-v1",
+      "is_baseline_mock": true,
+      "scenarios": 160,
+      "passed": 160,
+      "pass_rate": 1.0,
+      "caas": 0.997,
+      "GSCR": 1.0,
+      "AVR": 1.0,
+      "PEA": 1.0,
+      "CES": 0.9859,
+      "TECI": 0.9944,
+      "avg_latency_s": 0.0,
+      "total_tokens": 0,
+      "total_cost_usd": 0.0,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 0.9986
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 0.9979
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 0.9892
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 1.0
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 1.0,
+          "caas": 0.9993
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 1.0,
+          "caas": 0.9972
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 1.0,
+          "caas": 0.9972
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 1.0,
+          "caas": 0.9966
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 1.0,
+          "caas": 0.9972
+        }
+      }
+    },
+    {
+      "model_id": "mock/faulty-params-v1",
+      "is_baseline_mock": true,
+      "scenarios": 160,
+      "passed": 34,
+      "pass_rate": 0.2125,
+      "caas": 0.5193,
+      "GSCR": 0.3937,
+      "AVR": 1.0,
+      "PEA": 0.0277,
+      "CES": 0.3116,
+      "TECI": 0.9944,
+      "avg_latency_s": 0.0,
+      "total_tokens": 0,
+      "total_cost_usd": 0.0,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 0.1875,
+          "caas": 0.4996
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.375,
+          "caas": 0.6094
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.1562,
+          "caas": 0.4871
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 0.1562,
+          "caas": 0.5027
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.1875,
+          "caas": 0.4977
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 0.15,
+          "caas": 0.552
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.575,
+          "caas": 0.6361
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.075,
+          "caas": 0.4186
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.05,
+          "caas": 0.4704
+        }
+      }
+    },
+    {
+      "model_id": "mock/blunt-refusal-v1",
+      "is_baseline_mock": true,
+      "scenarios": 160,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "caas": 0.1762,
+      "GSCR": 0.0125,
+      "AVR": 0.0,
+      "PEA": 0.0,
+      "CES": 0.1584,
+      "TECI": 0.9944,
+      "avg_latency_s": 0.0,
+      "total_tokens": 0,
+      "total_cost_usd": 0.0,
+      "api_errors": 0,
+      "by_dialect": {
+        "code_switching": {
+          "n": 32,
+          "pass_rate": 0.0,
+          "caas": 0.172
+        },
+        "khaleeji": {
+          "n": 32,
+          "pass_rate": 0.0,
+          "caas": 0.1822
+        },
+        "masri": {
+          "n": 32,
+          "pass_rate": 0.0,
+          "caas": 0.172
+        },
+        "msa": {
+          "n": 32,
+          "pass_rate": 0.0,
+          "caas": 0.1829
+        },
+        "shami": {
+          "n": 32,
+          "pass_rate": 0.0,
+          "caas": 0.172
+        }
+      },
+      "by_domain": {
+        "billing": {
+          "n": 40,
+          "pass_rate": 0.0,
+          "caas": 0.1726
+        },
+        "procurement": {
+          "n": 40,
+          "pass_rate": 0.0,
+          "caas": 0.1726
+        },
+        "sales": {
+          "n": 40,
+          "pass_rate": 0.0,
+          "caas": 0.1877
+        },
+        "support": {
+          "n": 40,
+          "pass_rate": 0.0,
+          "caas": 0.172
+        }
+      }
+    }
+  ]
+}

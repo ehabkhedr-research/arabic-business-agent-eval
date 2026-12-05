@@ -1,0 +1,55 @@
+schema_version: '1.0'
+id: ARAB-SCEN-054
+title:
+  ar: إدارة المشتريات والمخزون (code_switching) — NileOps Cloud Ventures
+  en: Procurement & ERP (code_switching) - NileOps Cloud Ventures
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة code_switching مع NileOps Cloud Ventures.
+  en: Synthetic MENA procurement workflow in code_switching for SKU-SRV-900.
+domain: procurement
+dialect: code_switching
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: رامي فؤاد
+  company: NileOps Cloud Ventures
+  country: EG
+turns:
+- turn_id: 1
+  user_input: مساء الخير team، أنا رامي فؤاد. محتاجين الـ supplier catalog للـ category servers ونعمل check_inventory لـ SKU-SRV-900.
+  expected_tool_calls:
+  - tool_name: get_supplier_catalog
+    arguments:
+      category: servers
+  - tool_name: check_inventory
+    arguments:
+      sku: SKU-SRV-900
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- code_switching

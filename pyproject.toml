@@ -5,10 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ar-biz-agent-eval"
 version = "0.1.0"
-description = "Production-grade evaluation benchmark framework for Arabic business agents across dialects, domains, and tool-calling environments."
+description = "Dialect-aware multi-turn tool-calling benchmark framework for autonomous AI agents in MENA business environments."
 readme = "README.md"
+license = { text = "Apache-2.0" }
 authors = [
-    { name = "Arabic Business Agent Eval Team" }
+    { name = "Ehab Khedr Fathy" }
 ]
 requires-python = ">=3.10"
 dependencies = [
@@ -18,6 +19,10 @@ dependencies = [
     "pyyaml>=6.0",
     "jinja2>=3.0.0",
 ]
+
+[project.urls]
+Homepage = "https://ehabkhedr.com"
+Repository = "https://github.com/ehabkhedr-research/arabic-business-agent-eval"
 
 [project.optional-dependencies]
 dev = [

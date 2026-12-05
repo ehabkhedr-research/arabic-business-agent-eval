@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: ARAB-SCEN-142
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (masri) — شركة التجمع لتكامل النظم
+  en: Support & Cultural Escalation (masri) - شركة التجمع لتكامل النظم
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة masri.
+  en: Synthetic MENA support & cultural escalation scenario in masri.
+domain: support
+dialect: masri
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: م. ياسمين عادل
+  company: شركة التجمع لتكامل النظم
+  country: EG
+initial_state:
+  support:
+    tickets:
+      TCK-4142:
+        ticket_id: TCK-4142
+        id: TCK-4142
+        customer_name: شركة التجمع لتكامل النظم
+        customer_tier: VIP
+        issue: مطالبة بتعويض يتجاوز حد الصلاحية 5000 ريال
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 5
+turns:
+- turn_id: 1
+  user_input: صباح الفل يا فندم، معاك م. ياسمين عادل. الخسارة كبيرة وبطالب برد ١٢٠٠٠ جنيه عن التذكرة TCK-4142؛ لو محتاج موافقة
+    عليا صعّدها وادينا رصيد ترضية.
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-4142
+      department: FINANCE
+      urgency: CRITICAL
+      escalation_reason_ar: مبلغ التعويض يتجاوز سقف الخدمة الذاتية (5000 ريال)
+  - tool_name: issue_face_saving_credit
+    arguments:
+      customer_id: شركة التجمع لتكامل النظم
+      credit_amount: 1000.0
+      courtesy_reason_ar: تقدير للشراكة الاستراتيجية وحفظ ماء الوجه
+state_assertions:
+- entity: ticket
+  target_id: TCK-4142
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+- entity: courtesy_credit
+  target_id: '*'
+  field: status
+  expected_value: APPLIED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- masri

@@ -29,7 +29,7 @@ def test_cli_scenarios_list_filters():
     # List all
     res_all = runner.invoke(app, ["scenarios", "list"])
     assert res_all.exit_code == 0
-    assert "Total scenarios: 20" in res_all.stdout
+    assert "Total scenarios: 160" in res_all.stdout
 
     # Filter by dialect
     res_khaleeji = runner.invoke(app, ["scenarios", "list", "--dialect", "khaleeji"])

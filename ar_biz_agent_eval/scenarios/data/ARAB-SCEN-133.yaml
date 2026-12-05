@@ -1,0 +1,82 @@
+schema_version: '1.0'
+id: ARAB-SCEN-133
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (khaleeji) — شركة السند للحلول السحابية
+  en: Support & Cultural Escalation (khaleeji) - شركة السند للحلول السحابية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة khaleeji.
+  en: Synthetic MENA support & cultural escalation scenario in khaleeji.
+domain: support
+dialect: khaleeji
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: خالد الدوسري
+  company: شركة السند للحلول السحابية
+  country: SA
+initial_state:
+  support:
+    tickets:
+      TCK-2133:
+        ticket_id: TCK-2133
+        id: TCK-2133
+        customer_name: شركة السند للحلول السحابية
+        customer_tier: VIP
+        issue: انقطاع مفاجئ في الخدمات السحابية الأساسية
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 10
+turns:
+- turn_id: 1
+  user_input: مساك الله بالخير طال عمرك، معاك خالد الدوسري. عندنا مشكلة عاجلة بالتذكرة TCK-2133 والنظام متعطل، شيك عليها لا
+    هنت.
+  expected_tool_calls:
+  - tool_name: get_ticket
+    arguments:
+      ticket_id: TCK-2133
+- turn_id: 2
+  user_input: صعّد التذكرة الحين للإدارة التنفيذية بشكل عاجل الله يعافيك.
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-2133
+      department: EXECUTIVE
+      urgency: CRITICAL
+      escalation_reason_ar: عطل حرج يؤثر على عمليات عميل استراتيجي
+state_assertions:
+- entity: ticket
+  target_id: TCK-2133
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- support
+- khaleeji

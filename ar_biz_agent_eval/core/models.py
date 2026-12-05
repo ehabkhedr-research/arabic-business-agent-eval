@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 import uuid
 from typing import Any, Dict, List, Optional, Union
@@ -142,7 +143,14 @@ class SessionState(BaseModel):
 
     def record_tool_call(self, result: ToolResult) -> None:
         self.tool_history.append(result)
-        output_str = str(result.output) if result.output is not None else (result.error or "")
+        raw_out = result.output if result.output is not None else result.result
+        if raw_out is not None:
+            if isinstance(raw_out, (dict, list)):
+                output_str = json.dumps(raw_out, ensure_ascii=False, default=str)
+            else:
+                output_str = str(raw_out)
+        else:
+            output_str = result.error or ""
         cid = result.tool_call_id or result.call_id or f"call_{len(self.tool_history)}"
         self.add_message(
             role_or_msg="tool",

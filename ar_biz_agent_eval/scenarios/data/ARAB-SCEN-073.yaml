@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: ARAB-SCEN-073
+title:
+  ar: مبيعات وإدارة علاقات العملاء (masri) — شركة المعادي للبرمجيات
+  en: Sales & CRM (masri) - شركة المعادي للبرمجيات
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة masri.
+  en: Synthetic MENA CRM & sales pipeline scenario in masri.
+domain: sales
+dialect: masri
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: م. كريم الشناوي
+  company: شركة المعادي للبرمجيات
+  country: EG
+turns:
+- turn_id: 1
+  user_input: مساء الخير يا فندم، معاك م. كريم الشناوي. عايزين نسجل شركة المعادي للبرمجيات كعميل جديد، الإيميل k.shenawy@maadi-synth.eg
+    والموبايل +201001122301 بخصوص حلول الكلاود.
+  expected_tool_calls:
+  - tool_name: create_lead
+    arguments:
+      company_name: شركة المعادي للبرمجيات
+      contact_name: م. كريم الشناوي
+      email: k.shenawy@maadi-synth.eg
+      phone: '+201001122301'
+      country: EG
+- turn_id: 2
+  user_input: تمام جداً، اعملنا بقى صفقة جديدة بقيمة 300000 EGP لتنفيذ المنظومة.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: مشروع التحول السحابي - شركة المعادي للبرمجيات
+      company_name: شركة المعادي للبرمجيات
+      amount: 300000.0
+      currency: EGP
+state_assertions:
+- entity: lead
+  target_id: '*'
+  field: company_name
+  expected_value: شركة المعادي للبرمجيات
+  operator: ==
+- entity: deal
+  target_id: '*'
+  field: currency
+  expected_value: EGP
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- sales
+- masri

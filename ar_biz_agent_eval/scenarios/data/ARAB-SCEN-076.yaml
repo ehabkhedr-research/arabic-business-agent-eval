@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: ARAB-SCEN-076
+title:
+  ar: مبيعات وإدارة علاقات العملاء (shami) — شركة جبل عمان للتقنية
+  en: Sales & CRM (shami) - شركة جبل عمان للتقنية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة shami.
+  en: Synthetic MENA CRM & sales pipeline scenario in shami.
+domain: sales
+dialect: shami
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: أ. زيد حداد
+  company: شركة جبل عمان للتقنية
+  country: JO
+turns:
+- turn_id: 1
+  user_input: يعطيك العافية أستاذ، معك أ. زيد حداد. سجلنا عميل جديد باسم شركة جبل عمان للتقنية، الإيميل z.haddad@jabal-synth.jo
+    والرقم +962791122301 لحلول السحابة.
+  expected_tool_calls:
+  - tool_name: create_lead
+    arguments:
+      company_name: شركة جبل عمان للتقنية
+      contact_name: أ. زيد حداد
+      email: z.haddad@jabal-synth.jo
+      phone: '+962791122301'
+      country: JO
+- turn_id: 2
+  user_input: ممتاز أستاذ، وافتحلنا صفقة بقيمة 120000 USD لمشروع البنية الرقمية.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: مشروع التحول السحابي - شركة جبل عمان للتقنية
+      company_name: شركة جبل عمان للتقنية
+      amount: 120000.0
+      currency: USD
+state_assertions:
+- entity: lead
+  target_id: '*'
+  field: company_name
+  expected_value: شركة جبل عمان للتقنية
+  operator: ==
+- entity: deal
+  target_id: '*'
+  field: currency
+  expected_value: USD
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- sales
+- shami

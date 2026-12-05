@@ -1,0 +1,63 @@
+schema_version: '1.0'
+id: ARAB-SCEN-060
+title:
+  ar: مبيعات وإدارة علاقات العملاء (msa) — شركة المدار للأنظمة الذكية
+  en: Sales & CRM (msa) - شركة المدار للأنظمة الذكية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة msa.
+  en: Synthetic MENA CRM & sales pipeline scenario in msa.
+domain: sales
+dialect: msa
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: أ. نورة القحطاني
+  company: شركة المدار للأنظمة الذكية
+  country: SA
+turns:
+- turn_id: 1
+  user_input: تحية طيبة وبعد، يحدثكم أ. نورة القحطاني. ابحث عن العميل المحتمل 'دبي' ثم حدّث مرحلة LEAD-003 إلى PROPOSAL_SENT.
+  expected_tool_calls:
+  - tool_name: search_leads
+    arguments:
+      query: دبي
+  - tool_name: update_lead_stage
+    arguments:
+      lead_id: LEAD-003
+      stage: PROPOSAL_SENT
+state_assertions:
+- entity: lead
+  target_id: LEAD-003
+  field: stage
+  expected_value: PROPOSAL_SENT
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- msa

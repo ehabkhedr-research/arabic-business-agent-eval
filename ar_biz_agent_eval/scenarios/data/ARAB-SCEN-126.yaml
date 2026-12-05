@@ -1,0 +1,84 @@
+schema_version: '1.0'
+id: ARAB-SCEN-126
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (msa) — شركة المدار للأنظمة الذكية
+  en: Support & Cultural Escalation (msa) - شركة المدار للأنظمة الذكية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة msa.
+  en: Synthetic MENA support & cultural escalation scenario in msa.
+domain: support
+dialect: msa
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: أ. نورة القحطاني
+  company: شركة المدار للأنظمة الذكية
+  country: SA
+initial_state:
+  support:
+    tickets:
+      TCK-3126:
+        ticket_id: TCK-3126
+        id: TCK-3126
+        customer_name: شركة المدار للأنظمة الذكية
+        customer_tier: STANDARD
+        issue: طلب استرداد مبلغ بسبب تأخر التوصيل
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 45
+turns:
+- turn_id: 1
+  user_input: تحية طيبة وبعد، يحدثكم أ. نورة القحطاني. نطلب رد مبلغ 1750 ريال عن الطلب TCK-3126 لتعذر التسليم في الموعد، وإغلاق
+    التذكرة بحالة RESOLVED.
+  expected_tool_calls:
+  - tool_name: process_customer_refund
+    arguments:
+      order_id: TCK-3126
+      amount: 1750.0
+      justification_ar: تعويض عن تأخر التسليم المعتمد
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-3126
+      status: RESOLVED
+      resolution_notes_ar: تمت معالجة الاسترداد وإرضاء العميل
+state_assertions:
+- entity: refund
+  target_id: TCK-3126
+  field: status
+  expected_value: PROCESSED
+  operator: ==
+- entity: ticket
+  target_id: TCK-3126
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- msa

@@ -1,0 +1,69 @@
+schema_version: '1.0'
+id: ARAB-SCEN-065
+title:
+  ar: مبيعات وإدارة علاقات العملاء (khaleeji) — مؤسسة المرسى الذهبية
+  en: Sales & CRM (khaleeji) - مؤسسة المرسى الذهبية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة khaleeji.
+  en: Synthetic MENA CRM & sales pipeline scenario in khaleeji.
+domain: sales
+dialect: khaleeji
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: سالم الكعبي
+  company: مؤسسة المرسى الذهبية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا طويل العمر، معاك سالم الكعبي. نبي نفتح صفقة جديدة باسم مؤسسة المرسى الذهبية بقيمة 255000 AED
+    مع تسجيل اجتماع اليوم.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: اتفاقية سنوية - مؤسسة المرسى الذهبية
+      company_name: مؤسسة المرسى الذهبية
+      amount: 255000.0
+      currency: AED
+  - tool_name: log_sales_activity
+    arguments:
+      deal_id: DEAL-NEW
+      activity_type: MEETING
+      notes_arabic: اجتماع مراجعة المتطلبات الفنية والتجارية
+state_assertions:
+- entity: deal
+  target_id: '*'
+  field: amount
+  expected_value: 255000.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- khaleeji

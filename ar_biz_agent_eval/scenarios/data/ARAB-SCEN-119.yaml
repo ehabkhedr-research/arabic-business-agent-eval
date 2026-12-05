@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: ARAB-SCEN-119
+title:
+  ar: الفوترة والضريبة والامتثال (code_switching) — RiyadhScale AI Systems
+  en: Billing & ZATCA Tax (code_switching) - RiyadhScale AI Systems
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة code_switching.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in code_switching.
+domain: billing
+dialect: code_switching
+complexity: L2_MULTI_TURN
+difficulty: hard
+user_persona:
+  name: سارة العجلان
+  company: RiyadhScale AI Systems
+  country: SA
+turns:
+- turn_id: 1
+  user_input: Hello، يعطيكم العافية، معكم سارة العجلان. اعمل get_exchange_rate من USD إلى EGP واحسب الـ VAT (14%) لمبلغ ٦٠٠٠
+    USD بعد التحويل.
+  expected_tool_calls:
+  - tool_name: get_exchange_rate
+    arguments:
+      from_currency: USD
+      to_currency: EGP
+  - tool_name: calculate_vat
+    arguments:
+      amount: 291000.0
+      tax_rate: 0.14
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- code_switching

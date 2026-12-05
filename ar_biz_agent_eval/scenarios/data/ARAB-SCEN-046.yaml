@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: ARAB-SCEN-046
+title:
+  ar: إدارة المشتريات والمخزون (shami) — شركة جبل عمان للتقنية
+  en: Procurement & ERP (shami) - شركة جبل عمان للتقنية
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة shami مع شركة جبل عمان للتقنية.
+  en: Synthetic MENA procurement workflow in shami for SKU-CBL-04.
+domain: procurement
+dialect: shami
+complexity: L1_SINGLE_TURN
+difficulty: intermediate
+user_persona:
+  name: أ. زيد حداد
+  company: شركة جبل عمان للتقنية
+  country: JO
+turns:
+- turn_id: 1
+  user_input: يعطيك العافية أستاذ، معك أ. زيد حداد. بدنا تشيكولنا عالكمية المتوفرة من SKU-CBL-04 وتحجزولنا ٢ قطع لصالح شركة
+    جبل عمان للتقنية.
+  expected_tool_calls:
+  - tool_name: check_inventory
+    arguments:
+      sku: SKU-CBL-04
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-CBL-04
+      quantity: 2
+      customer_id: شركة جبل عمان للتقنية
+state_assertions:
+- entity: inventory_reservation
+  target_id: '*'
+  field: status
+  expected_value: CONFIRMED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- shami

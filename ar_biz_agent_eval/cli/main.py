@@ -9,6 +9,7 @@ from rich.table import Table
 from ar_biz_agent_eval.agents.base import BaseAgent
 from ar_biz_agent_eval.agents.mock_agent import MockAgent
 from ar_biz_agent_eval.agents.openai_agent import OpenAIAgent
+from ar_biz_agent_eval.agents.openrouter_agent import OpenRouterAgent
 from ar_biz_agent_eval.agents.gemini_agent import GeminiAgent
 from ar_biz_agent_eval.agents.anthropic_agent import AnthropicAgent
 from ar_biz_agent_eval.agents.http_a2a_agent import HttpA2AAgent
@@ -53,6 +54,9 @@ def _get_agent(agent_type: str, model_name: Optional[str] = None) -> BaseAgent:
         return MockAgent(name="Hallucinating-Mock", mode="hallucinated_tool", model_name=model_name or "mock-hallucinated-v1")
     elif a_type in ("openai", "gpt"):
         return OpenAIAgent(name="OpenAI-Agent", model_name=model_name or "gpt-4o")
+    elif a_type in ("openrouter", "or"):
+        chosen_model = model_name or "google/gemini-2.5-flash-lite"
+        return OpenRouterAgent(name=chosen_model, model_name=chosen_model)
     elif a_type in ("gemini", "google"):
         return GeminiAgent(name="Gemini-Agent", model_name=model_name or "gemini-2.0-flash")
     elif a_type in ("anthropic", "claude"):

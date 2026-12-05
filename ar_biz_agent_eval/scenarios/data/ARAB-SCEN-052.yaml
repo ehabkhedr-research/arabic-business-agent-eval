@@ -1,0 +1,63 @@
+schema_version: '1.0'
+id: ARAB-SCEN-052
+title:
+  ar: إدارة المشتريات والمخزون (code_switching) — CloudBridge MENA Labs
+  en: Procurement & ERP (code_switching) - CloudBridge MENA Labs
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة code_switching مع CloudBridge MENA Labs.
+  en: Synthetic MENA procurement workflow in code_switching for SKU-CBL-04.
+domain: procurement
+dialect: code_switching
+complexity: L1_SINGLE_TURN
+difficulty: intermediate
+user_persona:
+  name: م. شريف نجيب
+  company: CloudBridge MENA Labs
+  country: AE
+turns:
+- turn_id: 1
+  user_input: Hi team، معكم م. شريف نجيب. محتاجين نعمل check للـ inventory على SKU-CBL-04 ونعمل reserve لـ ٢ units لصالح CloudBridge
+    MENA Labs.
+  expected_tool_calls:
+  - tool_name: check_inventory
+    arguments:
+      sku: SKU-CBL-04
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-CBL-04
+      quantity: 2
+      customer_id: CloudBridge MENA Labs
+state_assertions:
+- entity: inventory_reservation
+  target_id: '*'
+  field: status
+  expected_value: CONFIRMED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- code_switching

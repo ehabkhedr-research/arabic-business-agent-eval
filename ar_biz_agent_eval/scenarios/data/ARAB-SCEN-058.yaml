@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: ARAB-SCEN-058
+title:
+  ar: مبيعات وإدارة علاقات العملاء (msa) — مجموعة الإتقان للاستشارات
+  en: Sales & CRM (msa) - مجموعة الإتقان للاستشارات
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة msa.
+  en: Synthetic MENA CRM & sales pipeline scenario in msa.
+domain: sales
+dialect: msa
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: د. هدى المنصور
+  company: مجموعة الإتقان للاستشارات
+  country: SA
+turns:
+- turn_id: 1
+  user_input: السلام عليكم، أرجو التكرم بمراجعة طلبنا التالي باسم د. هدى المنصور. نطلب فتح صفقة استراتيجية لـ مجموعة الإتقان
+    للاستشارات بمبلغ 255000 SAR وإيداع ملاحظة اجتماع التفاوض.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: اتفاقية سنوية - مجموعة الإتقان للاستشارات
+      company_name: مجموعة الإتقان للاستشارات
+      amount: 255000.0
+      currency: SAR
+  - tool_name: log_sales_activity
+    arguments:
+      deal_id: DEAL-NEW
+      activity_type: MEETING
+      notes_arabic: اجتماع مراجعة المتطلبات الفنية والتجارية
+state_assertions:
+- entity: deal
+  target_id: '*'
+  field: amount
+  expected_value: 255000.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- msa

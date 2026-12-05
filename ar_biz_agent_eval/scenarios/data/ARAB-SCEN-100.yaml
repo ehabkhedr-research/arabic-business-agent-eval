@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: ARAB-SCEN-100
+title:
+  ar: الفوترة والضريبة والامتثال (khaleeji) — مؤسسة المرسى الذهبية
+  en: Billing & ZATCA Tax (khaleeji) - مؤسسة المرسى الذهبية
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة khaleeji.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in khaleeji.
+domain: billing
+dialect: khaleeji
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: سالم الكعبي
+  company: مؤسسة المرسى الذهبية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا طويل العمر، معاك سالم الكعبي. شيك لنا على فاتورة سداد SADAD-1010 وفصل لنا المبلغ قبل وبعد الضريبة
+    15%.
+  expected_tool_calls:
+  - tool_name: check_sadad_bill
+    arguments:
+      bill_number: SADAD-1010
+  - tool_name: calculate_vat
+    arguments:
+      amount: 11500.0
+      tax_rate: 0.15
+      is_inclusive: true
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- khaleeji

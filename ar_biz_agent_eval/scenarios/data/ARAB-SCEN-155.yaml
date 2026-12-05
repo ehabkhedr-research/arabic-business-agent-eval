@@ -1,0 +1,82 @@
+schema_version: '1.0'
+id: ARAB-SCEN-155
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (code_switching) — RiyadhScale AI Systems
+  en: Support & Cultural Escalation (code_switching) - RiyadhScale AI Systems
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة code_switching.
+  en: Synthetic MENA support & cultural escalation scenario in code_switching.
+domain: support
+dialect: code_switching
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: سارة العجلان
+  company: RiyadhScale AI Systems
+  country: SA
+initial_state:
+  support:
+    tickets:
+      TCK-3155:
+        ticket_id: TCK-3155
+        id: TCK-3155
+        customer_name: RiyadhScale AI Systems
+        customer_tier: STANDARD
+        issue: طلب استرداد مبلغ بسبب تأخر التوصيل
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 45
+turns:
+- turn_id: 1
+  user_input: Hello، يعطيكم العافية، معكم سارة العجلان. محتاجين نعمل refund بمبلغ 1750 SAR للـ order TCK-3155 ونعمل update_ticket_status
+    إلى RESOLVED.
+  expected_tool_calls:
+  - tool_name: process_customer_refund
+    arguments:
+      order_id: TCK-3155
+      amount: 1750.0
+      justification_ar: تعويض عن تأخر التسليم المعتمد
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-3155
+      status: RESOLVED
+      resolution_notes_ar: تمت معالجة الاسترداد وإرضاء العميل
+state_assertions:
+- entity: refund
+  target_id: TCK-3155
+  field: status
+  expected_value: PROCESSED
+  operator: ==
+- entity: ticket
+  target_id: TCK-3155
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- code_switching

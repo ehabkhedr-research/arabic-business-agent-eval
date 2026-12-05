@@ -1,0 +1,60 @@
+schema_version: '1.0'
+id: ARAB-SCEN-093
+title:
+  ar: الفوترة والضريبة والامتثال (msa) — مجموعة الإتقان للاستشارات
+  en: Billing & ZATCA Tax (msa) - مجموعة الإتقان للاستشارات
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة msa.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in msa.
+domain: billing
+dialect: msa
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: د. هدى المنصور
+  company: مجموعة الإتقان للاستشارات
+  country: SA
+turns:
+- turn_id: 1
+  user_input: السلام عليكم، أرجو التكرم بمراجعة طلبنا التالي باسم د. هدى المنصور. نرغب في الاستعلام عن فاتورة سداد رقم SADAD-1010
+    وتفصيل أصل المبلغ وضريبة القيمة المضافة 15% الشاملة.
+  expected_tool_calls:
+  - tool_name: check_sadad_bill
+    arguments:
+      bill_number: SADAD-1010
+  - tool_name: calculate_vat
+    arguments:
+      amount: 11500.0
+      tax_rate: 0.15
+      is_inclusive: true
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- msa

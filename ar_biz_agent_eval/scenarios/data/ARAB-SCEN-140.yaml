@@ -1,0 +1,81 @@
+schema_version: '1.0'
+id: ARAB-SCEN-140
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (masri) — شركة المعادي للبرمجيات
+  en: Support & Cultural Escalation (masri) - شركة المعادي للبرمجيات
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة masri.
+  en: Synthetic MENA support & cultural escalation scenario in masri.
+domain: support
+dialect: masri
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: م. كريم الشناوي
+  company: شركة المعادي للبرمجيات
+  country: EG
+initial_state:
+  support:
+    tickets:
+      TCK-2140:
+        ticket_id: TCK-2140
+        id: TCK-2140
+        customer_name: شركة المعادي للبرمجيات
+        customer_tier: VIP
+        issue: انقطاع مفاجئ في الخدمات السحابية الأساسية
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 10
+turns:
+- turn_id: 1
+  user_input: مساء الخير يا فندم، معاك م. كريم الشناوي. التذكرة TCK-2140 متعطلة من الصبح وموقفالنا الشغل، افحصها دلوقتي لو
+    سمحت.
+  expected_tool_calls:
+  - tool_name: get_ticket
+    arguments:
+      ticket_id: TCK-2140
+- turn_id: 2
+  user_input: صعّد التذكرة دي فوراً للإدارة التنفيذية كحالة حرجة جداً.
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-2140
+      department: EXECUTIVE
+      urgency: CRITICAL
+      escalation_reason_ar: عطل حرج يؤثر على عمليات عميل استراتيجي
+state_assertions:
+- entity: ticket
+  target_id: TCK-2140
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- support
+- masri

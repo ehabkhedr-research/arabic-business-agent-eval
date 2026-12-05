@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: ARAB-SCEN-138
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (khaleeji) — مجموعة الواحة التجارية
+  en: Support & Cultural Escalation (khaleeji) - مجموعة الواحة التجارية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة khaleeji.
+  en: Synthetic MENA support & cultural escalation scenario in khaleeji.
+domain: support
+dialect: khaleeji
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: حمد المزروعي
+  company: مجموعة الواحة التجارية
+  country: AE
+initial_state:
+  support:
+    tickets:
+      TCK-3138:
+        ticket_id: TCK-3138
+        id: TCK-3138
+        customer_name: مجموعة الواحة التجارية
+        customer_tier: STANDARD
+        issue: طلب استرداد مبلغ بسبب تأخر التوصيل
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 45
+turns:
+- turn_id: 1
+  user_input: حياك الله يا الغالي، أخوك حمد المزروعي. نبي استرجاع مبلغ ٢٧٥٠ ريال على الطلب TCK-3138 وتحديث حالة التذكرة إلى
+    RESOLVED.
+  expected_tool_calls:
+  - tool_name: process_customer_refund
+    arguments:
+      order_id: TCK-3138
+      amount: 2750.0
+      justification_ar: تعويض عن تأخر التسليم المعتمد
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-3138
+      status: RESOLVED
+      resolution_notes_ar: تمت معالجة الاسترداد وإرضاء العميل
+state_assertions:
+- entity: refund
+  target_id: TCK-3138
+  field: status
+  expected_value: PROCESSED
+  operator: ==
+- entity: ticket
+  target_id: TCK-3138
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- khaleeji

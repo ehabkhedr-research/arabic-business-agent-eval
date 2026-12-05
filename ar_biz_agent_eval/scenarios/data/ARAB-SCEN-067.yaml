@@ -1,0 +1,64 @@
+schema_version: '1.0'
+id: ARAB-SCEN-067
+title:
+  ar: مبيعات وإدارة علاقات العملاء (khaleeji) — مجموعة الواحة التجارية
+  en: Sales & CRM (khaleeji) - مجموعة الواحة التجارية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة khaleeji.
+  en: Synthetic MENA CRM & sales pipeline scenario in khaleeji.
+domain: sales
+dialect: khaleeji
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: حمد المزروعي
+  company: مجموعة الواحة التجارية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: حياك الله يا الغالي، أخوك حمد المزروعي. دور لنا على العميل 'دبي' في السيستم وحدّث مرحلة LEAD-003 إلى PROPOSAL_SENT.
+  expected_tool_calls:
+  - tool_name: search_leads
+    arguments:
+      query: دبي
+  - tool_name: update_lead_stage
+    arguments:
+      lead_id: LEAD-003
+      stage: PROPOSAL_SENT
+state_assertions:
+- entity: lead
+  target_id: LEAD-003
+  field: stage
+  expected_value: PROPOSAL_SENT
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- khaleeji

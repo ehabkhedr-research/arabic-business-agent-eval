@@ -55,29 +55,13 @@ class BusinessEnvironment(BaseEnvironment):
         return self.support_env
 
     def _setup_tools(self) -> None:
-        # Register CRM tools
-        for tool_def in self.crm_env.list_tools():
-            handler = getattr(self.crm_env, tool_def.name, None)
-            if handler:
-                self.register_tool(tool_def, handler)
-
-        # Register ERP tools
-        for tool_def in self.erp_env.list_tools():
-            handler = getattr(self.erp_env, tool_def.name, None)
-            if handler:
-                self.register_tool(tool_def, handler)
-
-        # Register Billing tools
-        for tool_def in self.billing_env.list_tools():
-            handler = getattr(self.billing_env, tool_def.name, None)
-            if handler:
-                self.register_tool(tool_def, handler)
-
-        # Register Support tools
-        for tool_def in self.support_env.list_tools():
-            handler = getattr(self.support_env, tool_def.name, None)
-            if handler:
-                self.register_tool(tool_def, handler)
+        for sub_env in (self.crm_env, self.erp_env, self.billing_env, self.support_env):
+            for tool_def in sub_env.list_tools():
+                handler = getattr(sub_env, tool_def.name, None)
+                if handler:
+                    self.register_tool(tool_def, handler)
+            for alias_name, canonical_name in sub_env._aliases.items():
+                self.register_alias(alias_name, canonical_name)
 
     def reset(self) -> None:
         super().reset()

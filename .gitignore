@@ -10,3 +10,5 @@ dist/
 build/
 reports/*.html
 reports/*.json
+results/checkpoints/
+results/v0.1/runs/

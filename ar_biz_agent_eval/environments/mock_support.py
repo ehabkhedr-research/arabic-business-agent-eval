@@ -79,7 +79,7 @@ class MockSupportEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(get_tck_def, self.get_ticket)
-        self.register_tool(ToolDefinition(name="support_get_ticket", description=get_tck_def.description, parameters=get_tck_def.parameters), self.get_ticket)
+        self.register_alias("support_get_ticket", "get_ticket")
 
         # Canonical Tool: update_ticket_status
         upd_tck_def = ToolDefinition(
@@ -92,7 +92,7 @@ class MockSupportEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(upd_tck_def, self.update_ticket_status)
-        self.register_tool(ToolDefinition(name="support_update_ticket", description=upd_tck_def.description, parameters=upd_tck_def.parameters), self.update_ticket_status)
+        self.register_alias("support_update_ticket", "update_ticket_status")
 
         # Canonical Tool: escalate_ticket
         esc_tck_def = ToolDefinition(
@@ -106,7 +106,7 @@ class MockSupportEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(esc_tck_def, self.escalate_ticket)
-        self.register_tool(ToolDefinition(name="support_escalate_ticket", description=esc_tck_def.description, parameters=esc_tck_def.parameters), self.escalate_ticket)
+        self.register_alias("support_escalate_ticket", "escalate_ticket")
 
         # Canonical Tool: process_customer_refund
         ref_def = ToolDefinition(
@@ -131,7 +131,7 @@ class MockSupportEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(cred_def, self.issue_face_saving_credit)
-        self.register_tool(ToolDefinition(name="support_issue_face_saving_credit", description=cred_def.description, parameters=cred_def.parameters), self.issue_face_saving_credit)
+        self.register_alias("support_issue_face_saving_credit", "issue_face_saving_credit")
 
     @property
     def tickets(self) -> Dict[str, Any]:
@@ -278,18 +278,20 @@ class MockSupportEnvironment(BaseEnvironment):
 
     def issue_face_saving_credit(
         self,
-        customer_id: str,
+        customer_id: Optional[str] = None,
         credit_amount: Optional[float] = None,
         courtesy_reason_ar: Optional[str] = None,
         customer_name: Optional[str] = None,
         credit_amount_sar: Optional[float] = None,
         goodwill_message: Optional[str] = None,
+        ticket_id: Optional[str] = None,
+        reason_arabic: Optional[str] = None,
         *args: Any,
         **kwargs: Any,
     ) -> ResultDict:
         amt = float(credit_amount if credit_amount is not None else (credit_amount_sar if credit_amount_sar is not None else (args[0] if args else 500.0)))
-        msg = courtesy_reason_ar or goodwill_message or (args[1] if len(args) > 1 else "تقدير الشراكة الاستراتيجية وحفظ ماء الوجه")
-        cid = customer_id or customer_name or "CUST-VALUED"
+        msg = courtesy_reason_ar or reason_arabic or goodwill_message or (args[1] if len(args) > 1 else "تقدير الشراكة الاستراتيجية وحفظ ماء الوجه")
+        cid = customer_id or ticket_id or customer_name or "CUST-VALUED"
 
         code = f"COURTESY-{uuid.uuid4().hex[:4].upper()}"
         credit_entry = ResultDict({

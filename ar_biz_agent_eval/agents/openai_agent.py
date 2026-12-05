@@ -50,7 +50,19 @@ class OpenAIAgent(BaseAgent):
 
         openai_messages = [{"role": "system", "content": self.system_prompt}]
         for m in messages:
-            msg_dict = {"role": m.role, "content": m.content}
+            msg_dict: Dict[str, Any] = {"role": m.role, "content": m.content or ""}
+            if m.role == "assistant" and m.tool_calls:
+                msg_dict["tool_calls"] = [
+                    {
+                        "id": tc.call_id or tc.id,
+                        "type": "function",
+                        "function": {
+                            "name": tc.tool_name or tc.function_name,
+                            "arguments": json.dumps(tc.arguments, ensure_ascii=False),
+                        },
+                    }
+                    for tc in m.tool_calls
+                ]
             if m.tool_call_id:
                 msg_dict["tool_call_id"] = m.tool_call_id
             openai_messages.append(msg_dict)

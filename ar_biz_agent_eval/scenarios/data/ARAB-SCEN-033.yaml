@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: ARAB-SCEN-033
+title:
+  ar: إدارة المشتريات والمخزون (khaleeji) — مجموعة الواحة التجارية
+  en: Procurement & ERP (khaleeji) - مجموعة الواحة التجارية
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة khaleeji مع مجموعة الواحة التجارية.
+  en: Synthetic MENA procurement workflow in khaleeji for SRV-A100-8X.
+domain: procurement
+dialect: khaleeji
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: حمد المزروعي
+  company: مجموعة الواحة التجارية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: حياك الله يا الغالي، أخوك حمد المزروعي. نبي نشيك السجل التجاري CN-4055662 ونتأكد من توفر SRV-A100-8X في المستودع.
+  expected_tool_calls:
+  - tool_name: verify_vendor_cr
+    arguments:
+      cr_number: CN-4055662
+      country_code: AE
+  - tool_name: check_inventory
+    arguments:
+      sku: SRV-A100-8X
+- turn_id: 2
+  user_input: بيض الله وجهك. الحين اعتمد أمر الشراء باسم مجموعة الواحة التجارية لكمية 3 من SRV-A100-8X بسعر 45000.0 وشروط
+    دفع IMMEDIATE.
+  expected_tool_calls:
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: CN-4055662
+      vendor_name: مجموعة الواحة التجارية
+      items:
+      - sku: SRV-A100-8X
+        item_name: خوادم سحابية طراز A100 ثمانية المعالجات
+        quantity: 3
+        unit_price: 45000.0
+      payment_terms: IMMEDIATE
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- procurement
+- khaleeji

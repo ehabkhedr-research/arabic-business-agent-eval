@@ -47,6 +47,7 @@ class ToolParameter(BaseModel):
     required: bool = True
     default: Optional[Any] = None
     enum: Optional[List[str]] = None
+    items: Optional[Dict[str, Any]] = None
 
 
 class ToolDefinition(BaseModel):
@@ -57,7 +58,7 @@ class ToolDefinition(BaseModel):
     parameters: List[ToolParameter] = Field(default_factory=list)
     handler: Optional[Callable[..., Any]] = None
 
-    def to_openai_schema(self) -> Dict[str, Any]:
+    def _build_properties(self) -> tuple[Dict[str, Any], List[str]]:
         properties: Dict[str, Any] = {}
         required: List[str] = []
 
@@ -65,10 +66,15 @@ class ToolDefinition(BaseModel):
             prop: Dict[str, Any] = {"type": p.type, "description": p.description}
             if p.enum:
                 prop["enum"] = p.enum
+            if p.type == "array":
+                prop["items"] = p.items if p.items is not None else {"type": "object"}
             properties[p.name] = prop
             if p.required:
                 required.append(p.name)
+        return properties, required
 
+    def to_openai_schema(self) -> Dict[str, Any]:
+        properties, required = self._build_properties()
         return {
             "type": "function",
             "function": {
@@ -83,17 +89,7 @@ class ToolDefinition(BaseModel):
         }
 
     def to_anthropic_schema(self) -> Dict[str, Any]:
-        properties: Dict[str, Any] = {}
-        required: List[str] = []
-
-        for p in self.parameters:
-            prop: Dict[str, Any] = {"type": p.type, "description": p.description}
-            if p.enum:
-                prop["enum"] = p.enum
-            properties[p.name] = prop
-            if p.required:
-                required.append(p.name)
-
+        properties, required = self._build_properties()
         return {
             "name": self.name,
             "description": self.description,
@@ -113,6 +109,7 @@ class BaseEnvironment:
         self.state: Dict[str, Any] = copy.deepcopy(self._initial_state)
         self._tools: Dict[str, Callable[..., Any]] = {}
         self._tool_definitions: Dict[str, ToolDefinition] = {}
+        self._aliases: Dict[str, str] = {}
         self.execution_history: List[ToolResult] = []
         self._setup_tools()
 
@@ -121,12 +118,20 @@ class BaseEnvironment:
         pass
 
     def register_tool(self, definition: ToolDefinition, func: Callable[..., Any]) -> None:
-        """Register a tool and its implementation."""
+        """Register a canonical tool and its implementation."""
         self._tools[definition.name] = func
         self._tool_definitions[definition.name] = definition
 
+    def register_alias(self, alias_name: str, canonical_name: str) -> None:
+        """Register an alias tool name for execution without duplicating LLM tool schemas."""
+        self._aliases[alias_name] = canonical_name
+
+    def resolve_tool_name(self, name: str) -> str:
+        """Resolve an alias to its canonical tool name if registered."""
+        return self._aliases.get(name, name)
+
     def list_tools(self) -> List[ToolDefinition]:
-        """Return all registered tool definitions."""
+        """Return all registered canonical tool definitions."""
         return list(self._tool_definitions.values())
 
     def get_tools(self) -> List[ToolDefinition]:
@@ -155,7 +160,8 @@ class BaseEnvironment:
             args = arguments if arguments is not None else kwargs
             call_id = f"call_{uuid.uuid4().hex[:8]}"
 
-        func = self._tools.get(name)
+        resolved_name = self.resolve_tool_name(name)
+        func = self._tools.get(resolved_name)
         if not func:
             elapsed_ms = (time.perf_counter() - start_time) * 1000.0
             res = ToolResult(

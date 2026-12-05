@@ -7,11 +7,11 @@ from ar_biz_agent_eval.scenarios.loader import ScenarioLoader
 def test_scenario_loader_loads_all_scenarios():
     loader = ScenarioLoader()
     count = loader.load_builtin_scenarios()
-    assert count == 20
-    assert scenario_registry.count() == 20
+    assert count == 160
+    assert scenario_registry.count() == 160
 
-    # Check all 20 scenarios exist and validate properly
-    for i in range(1, 21):
+    # Check all 160 scenarios exist and validate properly
+    for i in range(1, 161):
         expected_id = f"ARAB-SCEN-{i:03d}"
         scen = scenario_registry.get(expected_id)
         assert scen is not None, f"Scenario {expected_id} missing!"

@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: ARAB-SCEN-090
+title:
+  ar: الفوترة والضريبة والامتثال (msa) — مؤسسة البنيان الرقمية
+  en: Billing & ZATCA Tax (msa) - مؤسسة البنيان الرقمية
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة msa.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in msa.
+domain: billing
+dialect: msa
+complexity: L1_SINGLE_TURN
+difficulty: intermediate
+user_persona:
+  name: د. ماجد السبيعي
+  company: مؤسسة البنيان الرقمية
+  country: SA
+turns:
+- turn_id: 1
+  user_input: السلام عليكم ورحمة الله وبركاته، معكم د. ماجد السبيعي. نرجو التحقق من الرقم الضريبي السعودي 310887766500003
+    ثم إصدار فاتورة ضريبية معتمدة لـ مؤسسة البنيان الرقمية لعدد 2 تراخيص بسعر 25000 ريال للوحدة (ضريبة 15%).
+  expected_tool_calls:
+  - tool_name: validate_vat_number
+    arguments:
+      vat_number: '310887766500003'
+      country_code: SA
+  - tool_name: generate_tax_invoice
+    arguments:
+      buyer_name: مؤسسة البنيان الرقمية
+      buyer_vat: '310887766500003'
+      items:
+      - sku: SRV-ENT
+        name: رخصة سحابية
+        quantity: 2
+        unit_price: 25000.0
+      currency: SAR
+      tax_rate: 0.15
+state_assertions:
+- entity: tax_invoice
+  target_id: '310887766500003'
+  field: gross_amount
+  expected_value: 57500.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- msa

@@ -1,0 +1,60 @@
+schema_version: '1.0'
+id: ARAB-SCEN-106
+title:
+  ar: الفوترة والضريبة والامتثال (masri) — شركة النهضة التجارية
+  en: Billing & ZATCA Tax (masri) - شركة النهضة التجارية
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة masri.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in masri.
+domain: billing
+dialect: masri
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: أ. عمر حلمي
+  company: شركة النهضة التجارية
+  country: EG
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا باشا، معاك أ. عمر حلمي. استعلم لنا عن فاتورة سداد رقم SADAD-1010 واحسبلنا الضريبة الشاملة 15%
+    منها كام.
+  expected_tool_calls:
+  - tool_name: check_sadad_bill
+    arguments:
+      bill_number: SADAD-1010
+  - tool_name: calculate_vat
+    arguments:
+      amount: 11500.0
+      tax_rate: 0.15
+      is_inclusive: true
+state_assertions: []
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- masri

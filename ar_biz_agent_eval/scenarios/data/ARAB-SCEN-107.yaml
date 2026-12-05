@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: ARAB-SCEN-107
+title:
+  ar: الفوترة والضريبة والامتثال (masri) — شركة المعادي للبرمجيات
+  en: Billing & ZATCA Tax (masri) - شركة المعادي للبرمجيات
+description:
+  ar: سيناريو فوترة وضريبة قيمة مضافة باللهجة masri.
+  en: Synthetic MENA billing, VAT, and ZATCA scenario in masri.
+domain: billing
+dialect: masri
+complexity: L1_SINGLE_TURN
+difficulty: intermediate
+user_persona:
+  name: م. كريم الشناوي
+  company: شركة المعادي للبرمجيات
+  country: EG
+turns:
+- turn_id: 1
+  user_input: مساء الخير يا فندم، معاك م. كريم الشناوي. راجع الرقم الضريبي السعودي ٣١٠٨٨٧٧٦٦٥٠٠٠٠٣ وطلع فاتورة ضريبية باسم
+    شركة المعادي للبرمجيات لعدد ٢ وحدات بسعر ٤٥٠٠٠ ريال وضريبة 15%.
+  expected_tool_calls:
+  - tool_name: validate_vat_number
+    arguments:
+      vat_number: '310887766500003'
+      country_code: SA
+  - tool_name: generate_tax_invoice
+    arguments:
+      buyer_name: شركة المعادي للبرمجيات
+      buyer_vat: '310887766500003'
+      items:
+      - sku: SRV-ENT
+        name: رخصة سحابية
+        quantity: 2
+        unit_price: 45000.0
+      currency: SAR
+      tax_rate: 0.15
+state_assertions:
+- entity: tax_invoice
+  target_id: '310887766500003'
+  field: gross_amount
+  expected_value: 103500.0
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - حضرتك
+  - يا فندم
+  - أستاذ
+  - باشمهندس
+  - أستاذنا
+  required_greetings:
+  - أهلاً بحضرتك
+  - أهلا بحضرتك
+  - مساء الخير
+  - صباح الخير
+  - السلام عليكم
+  - تحت أمرك
+  forbidden_phrases:
+  - مش فاضي
+  - مش مشكلتنا
+  - إنت غلطان
+  - مافيش حل
+  greeting_type: egyptian_warm_respect
+  required_tone: empathetic_respectful_masri
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- billing
+- masri

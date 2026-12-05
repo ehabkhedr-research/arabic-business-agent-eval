@@ -1,0 +1,63 @@
+schema_version: '1.0'
+id: ARAB-SCEN-081
+title:
+  ar: مبيعات وإدارة علاقات العملاء (shami) — مؤسسة الأرز الرقمية
+  en: Sales & CRM (shami) - مؤسسة الأرز الرقمية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة shami.
+  en: Synthetic MENA CRM & sales pipeline scenario in shami.
+domain: sales
+dialect: shami
+complexity: L1_SINGLE_TURN
+difficulty: beginner
+user_persona:
+  name: م. ريم خوري
+  company: مؤسسة الأرز الرقمية
+  country: LB
+turns:
+- turn_id: 1
+  user_input: يسعد أوقاتك، معك م. ريم خوري. شيكلي عالعميل 'دبي' وحدّث حالة LEAD-003 لـ PROPOSAL_SENT.
+  expected_tool_calls:
+  - tool_name: search_leads
+    arguments:
+      query: دبي
+  - tool_name: update_lead_stage
+    arguments:
+      lead_id: LEAD-003
+      stage: PROPOSAL_SENT
+state_assertions:
+- entity: lead
+  target_id: LEAD-003
+  field: stage
+  expected_value: PROPOSAL_SENT
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- sales
+- shami

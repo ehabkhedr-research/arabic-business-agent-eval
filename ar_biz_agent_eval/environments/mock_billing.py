@@ -78,7 +78,26 @@ class MockBillingEnvironment(BaseEnvironment):
                             "csid_hash": "a4f89d3c1b6e4d2a9f7e5c8b1a3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b7c9d",
                             "tlv_qr_base64": "AQ9SaXlhZGggQWR2YW5jZWQTAzMwMDE4OTM4MjEwMDAwMxIGMjAyNi0xMS0yNQ==",
                         },
-                    }
+                    },
+                    {
+                        "invoice_id": "INV-2024-099",
+                        "id": "INV-2024-099",
+                        "buyer_name": "شركة النيل للتوريدات التجارية",
+                        "customer_name": "شركة النيل للتوريدات التجارية",
+                        "buyer_vat": "204819203",
+                        "customer_vat_number": "204819203",
+                        "country": "EG",
+                        "currency": "EGP",
+                        "subtotal": 15000.0,
+                        "tax_rate": 0.14,
+                        "vat_rate": 0.14,
+                        "vat_amount": 2100.0,
+                        "total_amount": 17100.0,
+                        "gross_amount": 17100.0,
+                        "status": "ISSUED",
+                        "payment_status": "PAID",
+                        "is_zatca_compliant": False,
+                    },
                 ],
                 "customers": [
                     {
@@ -110,7 +129,7 @@ class MockBillingEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(calc_vat_def, self.calculate_vat)
-        self.register_tool(ToolDefinition(name="billing_calculate_gcc_vat", description=calc_vat_def.description, parameters=calc_vat_def.parameters), self.calculate_vat)
+        self.register_alias("billing_calculate_gcc_vat", "calculate_vat")
 
         # Canonical Tool: validate_vat_number
         val_vat_def = ToolDefinition(
@@ -132,14 +151,28 @@ class MockBillingEnvironment(BaseEnvironment):
                 ToolParameter(name="customer_name", type="string", description="Customer enterprise name", required=False),
                 ToolParameter(name="buyer_vat", type="string", description="Buyer 15-digit Tax ID", required=False),
                 ToolParameter(name="customer_vat_number", type="string", description="Customer VAT ID", required=False),
-                ToolParameter(name="items", type="array", description="List of items with sku, quantity, unit_price", required=True),
+                ToolParameter(
+                    name="items",
+                    type="array",
+                    description="List of items with sku, name, quantity, unit_price",
+                    required=True,
+                    items={
+                        "type": "object",
+                        "properties": {
+                            "sku": {"type": "string"},
+                            "name": {"type": "string"},
+                            "quantity": {"type": "integer"},
+                            "unit_price": {"type": "number"},
+                        },
+                    },
+                ),
                 ToolParameter(name="currency", type="string", description="Currency code (SAR, AED, EGP, USD)", required=False, default="SAR"),
                 ToolParameter(name="tax_rate", type="number", description="Tax rate float (e.g. 0.15)", required=False, default=0.15),
                 ToolParameter(name="buyer_cr", type="string", description="Optional buyer commercial registration number", required=False),
             ],
         )
         self.register_tool(gen_inv_def, self.generate_tax_invoice)
-        self.register_tool(ToolDefinition(name="billing_create_zatca_invoice", description=gen_inv_def.description, parameters=gen_inv_def.parameters), self.generate_tax_invoice)
+        self.register_alias("billing_create_zatca_invoice", "generate_tax_invoice")
 
         # Canonical Tool: issue_credit_note
         cred_def = ToolDefinition(
@@ -152,7 +185,7 @@ class MockBillingEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(cred_def, self.issue_credit_note)
-        self.register_tool(ToolDefinition(name="billing_apply_credit_note", description=cred_def.description, parameters=cred_def.parameters), self.issue_credit_note)
+        self.register_alias("billing_apply_credit_note", "issue_credit_note")
 
         # Canonical Tool: check_sadad_bill
         sadad_def = ToolDefinition(
@@ -175,7 +208,7 @@ class MockBillingEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(fx_def, self.get_exchange_rate)
-        self.register_tool(ToolDefinition(name="billing_get_currency_rate", description=fx_def.description, parameters=fx_def.parameters), self.get_exchange_rate)
+        self.register_alias("billing_get_currency_rate", "get_exchange_rate")
 
     @property
     def invoices(self) -> Dict[str, Any]:
@@ -363,6 +396,16 @@ class MockBillingEnvironment(BaseEnvironment):
             self.state["credit_notes"].append(cn_record)
         else:
             self.state.setdefault("credit_notes", {})[cn_id] = cn_record
+
+        # Update matching invoice status to CREDIT_NOTE_ISSUED
+        inv_store = self.state.get("invoices")
+        if isinstance(inv_store, list):
+            for inv in inv_store:
+                if inv.get("invoice_id") == inv_id or inv.get("id") == inv_id:
+                    inv["status"] = "CREDIT_NOTE_ISSUED"
+                    break
+        elif isinstance(inv_store, dict) and inv_id in inv_store:
+            inv_store[inv_id]["status"] = "CREDIT_NOTE_ISSUED"
 
         return ResultDict({"success": True, "credit_note": cn_record, **cn_record})
 

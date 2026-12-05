@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: ARAB-SCEN-083
+title:
+  ar: مبيعات وإدارة علاقات العملاء (code_switching) — CloudBridge MENA Labs
+  en: Sales & CRM (code_switching) - CloudBridge MENA Labs
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة code_switching.
+  en: Synthetic MENA CRM & sales pipeline scenario in code_switching.
+domain: sales
+dialect: code_switching
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: م. شريف نجيب
+  company: CloudBridge MENA Labs
+  country: AE
+turns:
+- turn_id: 1
+  user_input: 'Hi team، معكم م. شريف نجيب. نحتاج نعمل create_lead لـ CloudBridge MENA Labs، email: s.naguib@cloudbridge-synth.ae
+    وphone: +971501239801 للـ Cloud suite.'
+  expected_tool_calls:
+  - tool_name: create_lead
+    arguments:
+      company_name: CloudBridge MENA Labs
+      contact_name: م. شريف نجيب
+      email: s.naguib@cloudbridge-synth.ae
+      phone: '+971501239801'
+      country: AE
+- turn_id: 2
+  user_input: Awesome! اعمل create_deal بقيمة 120000 AED لـ Cloud Migration.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: مشروع التحول السحابي - CloudBridge MENA Labs
+      company_name: CloudBridge MENA Labs
+      amount: 120000.0
+      currency: AED
+state_assertions:
+- entity: lead
+  target_id: '*'
+  field: company_name
+  expected_value: CloudBridge MENA Labs
+  operator: ==
+- entity: deal
+  target_id: '*'
+  field: currency
+  expected_value: AED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - يا فندم
+  - سعادتكم
+  - باشمهندس
+  required_greetings:
+  - أهلاً بك
+  - مرحباً
+  - السلام عليكم
+  - تحياتنا
+  - أهلاً بحضرتك
+  forbidden_phrases:
+  - تكلم عربي فقط
+  - مش مشكلتنا
+  - طلبك مرفوض
+  greeting_type: bilingual_corporate
+  required_tone: agile_bilingual_professional
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- sales
+- code_switching

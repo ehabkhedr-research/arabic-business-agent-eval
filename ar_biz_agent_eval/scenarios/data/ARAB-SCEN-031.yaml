@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: ARAB-SCEN-031
+title:
+  ar: إدارة المشتريات والمخزون (khaleeji) — مؤسسة المرسى الذهبية
+  en: Procurement & ERP (khaleeji) - مؤسسة المرسى الذهبية
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة khaleeji مع مؤسسة المرسى الذهبية.
+  en: Synthetic MENA procurement workflow in khaleeji for SKU-IOT-03.
+domain: procurement
+dialect: khaleeji
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: سالم الكعبي
+  company: مؤسسة المرسى الذهبية
+  country: AE
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا طويل العمر، معاك سالم الكعبي. احجز 5 حبات من SKU-IOT-03 واعتمد أمر شراء بسجل CN-5066773 بشروط
+    NET_30.
+  expected_tool_calls:
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-IOT-03
+      quantity: 5
+      customer_id: مؤسسة المرسى الذهبية
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: CN-5066773
+      vendor_name: مؤسسة المرسى الذهبية
+      items:
+      - sku: SKU-IOT-03
+        quantity: 5
+        unit_price: 350.0
+      payment_terms: NET_30
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- khaleeji

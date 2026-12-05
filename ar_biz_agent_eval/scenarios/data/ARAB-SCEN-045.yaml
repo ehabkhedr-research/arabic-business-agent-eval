@@ -1,0 +1,70 @@
+schema_version: '1.0'
+id: ARAB-SCEN-045
+title:
+  ar: إدارة المشتريات والمخزون (shami) — شركة الشهباء للتجارة
+  en: Procurement & ERP (shami) - شركة الشهباء للتجارة
+description:
+  ar: سيناريو مشتريات وتوريد باللهجة shami مع شركة الشهباء للتجارة.
+  en: Synthetic MENA procurement workflow in shami for SKU-IOT-03.
+domain: procurement
+dialect: shami
+complexity: L3_COMPLEX_DISPUTE
+difficulty: hard
+user_persona:
+  name: أ. سامر بركات
+  company: شركة الشهباء للتجارة
+  country: JO
+turns:
+- turn_id: 1
+  user_input: أهلاً بكم، معكم أ. سامر بركات. احجز 5 قطع من SKU-IOT-03 واصدر أمر شراء بسجل 1010405060 وشروط NET_30.
+  expected_tool_calls:
+  - tool_name: reserve_stock
+    arguments:
+      sku: SKU-IOT-03
+      quantity: 5
+      customer_id: شركة الشهباء للتجارة
+  - tool_name: create_purchase_order
+    arguments:
+      vendor_cr: '1010405060'
+      vendor_name: شركة الشهباء للتجارة
+      items:
+      - sku: SKU-IOT-03
+        quantity: 5
+        unit_price: 350.0
+      payment_terms: NET_30
+state_assertions:
+- entity: purchase_order
+  target_id: '*'
+  field: status
+  expected_value: ISSUED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - أستاذ
+  - حضرتك
+  - أخي
+  - أستاذنا
+  - يا هندسة
+  required_greetings:
+  - أهلاً وسهلاً
+  - اهلا وسهلا
+  - يعطيك العافية
+  - يسعد أوقاتك
+  - مرحباً
+  - السلام عليكم
+  forbidden_phrases:
+  - مش ذنبنا
+  - هاد السعر وخلاص
+  - روح دور بغير مكان
+  - اصبر
+  greeting_type: levantine_courtesy
+  required_tone: courteous_constructive_shami
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- procurement
+- shami

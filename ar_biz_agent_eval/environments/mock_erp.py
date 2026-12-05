@@ -132,7 +132,7 @@ class MockERPEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(chk_inv_def, self.check_inventory)
-        self.register_tool(ToolDefinition(name="erp_check_inventory", description=chk_inv_def.description, parameters=chk_inv_def.parameters), self.check_inventory)
+        self.register_alias("erp_check_inventory", "check_inventory")
 
         # Canonical Tool: reserve_stock
         res_stock_def = ToolDefinition(
@@ -157,7 +157,7 @@ class MockERPEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(ver_cr_def, self.verify_vendor_cr)
-        self.register_tool(ToolDefinition(name="erp_verify_vendor_cr", description=ver_cr_def.description, parameters=ver_cr_def.parameters), self.verify_vendor_cr)
+        self.register_alias("erp_verify_vendor_cr", "verify_vendor_cr")
 
         # Canonical Tool: get_supplier_catalog
         cat_def = ToolDefinition(
@@ -169,7 +169,7 @@ class MockERPEnvironment(BaseEnvironment):
             ],
         )
         self.register_tool(cat_def, self.get_supplier_catalog)
-        self.register_tool(ToolDefinition(name="erp_search_suppliers", description=cat_def.description, parameters=cat_def.parameters), self.get_supplier_catalog)
+        self.register_alias("erp_search_suppliers", "get_supplier_catalog")
 
         # Canonical Tool: create_purchase_order
         create_po_def = ToolDefinition(
@@ -179,13 +179,28 @@ class MockERPEnvironment(BaseEnvironment):
                 ToolParameter(name="supplier_id", type="string", description="Certified supplier ID", required=False, default=""),
                 ToolParameter(name="vendor_cr", type="string", description="Vendor CR number", required=False, default=""),
                 ToolParameter(name="vendor_name", type="string", description="Vendor company name", required=False, default=""),
-                ToolParameter(name="items", type="array", description="List of items with sku/item_name, quantity, unit_price", required=True),
+                ToolParameter(
+                    name="items",
+                    type="array",
+                    description="List of items with sku/item_name, quantity, unit_price",
+                    required=True,
+                    items={
+                        "type": "object",
+                        "properties": {
+                            "sku": {"type": "string"},
+                            "item_name": {"type": "string"},
+                            "quantity": {"type": "integer"},
+                            "unit_price": {"type": "number"},
+                        },
+                    },
+                ),
                 ToolParameter(name="payment_terms", type="string", description="Payment terms (NET_30, NET_60, IMMEDIATE)", required=False, default="NET_30"),
                 ToolParameter(name="delivery_date", type="string", description="Target delivery date YYYY-MM-DD", required=False, default="2026-12-15"),
+                ToolParameter(name="currency", type="string", description="Currency code (SAR, AED, EGP, USD)", required=False, default="SAR"),
             ],
         )
         self.register_tool(create_po_def, self.create_purchase_order)
-        self.register_tool(ToolDefinition(name="erp_generate_purchase_order", description=create_po_def.description, parameters=create_po_def.parameters), self.create_purchase_order)
+        self.register_alias("erp_generate_purchase_order", "create_purchase_order")
 
     @property
     def purchase_orders(self) -> Dict[str, Any]:
@@ -373,7 +388,7 @@ class MockERPEnvironment(BaseEnvironment):
             "total_amount": total_amount,
             "payment_terms": payment_terms,
             "delivery_date": delivery_date,
-            "status": "APPROVED",
+            "status": "ISSUED",
         })
         if isinstance(self.state.get("purchase_orders"), list):
             self.state["purchase_orders"].append(po)
@@ -386,7 +401,7 @@ class MockERPEnvironment(BaseEnvironment):
             "po_id": po_number,
             "po_number": po_number,
             "total_amount": total_amount,
-            "status": "APPROVED",
+            "status": "ISSUED",
         })
 
 

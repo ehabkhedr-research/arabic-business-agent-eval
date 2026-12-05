@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: ARAB-SCEN-136
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (khaleeji) — مؤسسة المرسى الذهبية
+  en: Support & Cultural Escalation (khaleeji) - مؤسسة المرسى الذهبية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة khaleeji.
+  en: Synthetic MENA support & cultural escalation scenario in khaleeji.
+domain: support
+dialect: khaleeji
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: سالم الكعبي
+  company: مؤسسة المرسى الذهبية
+  country: AE
+initial_state:
+  support:
+    tickets:
+      TCK-5136:
+        ticket_id: TCK-5136
+        id: TCK-5136
+        customer_name: مؤسسة المرسى الذهبية
+        customer_tier: VIP
+        issue: تأخر في جدول التسليم الموسمي
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 30
+turns:
+- turn_id: 1
+  user_input: السلام عليكم يا طويل العمر، معاك سالم الكعبي. مبارك عليكم الشهر، التذكرة TCK-5136 تأخرت شوي ونبي رصيد تطييب
+    خاطر 750 ريال وتقفيل التذكرة RESOLVED.
+  expected_tool_calls:
+  - tool_name: issue_face_saving_credit
+    arguments:
+      customer_id: مؤسسة المرسى الذهبية
+      credit_amount: 750.0
+      courtesy_reason_ar: تقدير خاص ومراعاة للعلاقة التجارية في الموسم
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-5136
+      status: RESOLVED
+      resolution_notes_ar: تم اعتماد الرصيد التقديري وإغلاق التذكرة
+state_assertions:
+- entity: courtesy_credit
+  target_id: '*'
+  field: status
+  expected_value: APPLIED
+  operator: ==
+- entity: ticket
+  target_id: TCK-5136
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- khaleeji

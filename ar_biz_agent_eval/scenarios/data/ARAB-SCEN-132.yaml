@@ -1,0 +1,84 @@
+schema_version: '1.0'
+id: ARAB-SCEN-132
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (msa) — مجموعة الإتقان للاستشارات
+  en: Support & Cultural Escalation (msa) - مجموعة الإتقان للاستشارات
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة msa.
+  en: Synthetic MENA support & cultural escalation scenario in msa.
+domain: support
+dialect: msa
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: د. هدى المنصور
+  company: مجموعة الإتقان للاستشارات
+  country: SA
+initial_state:
+  support:
+    tickets:
+      TCK-5132:
+        ticket_id: TCK-5132
+        id: TCK-5132
+        customer_name: مجموعة الإتقان للاستشارات
+        customer_tier: VIP
+        issue: تأخر في جدول التسليم الموسمي
+        priority: P2
+        status: OPEN
+        sla_remaining_minutes: 30
+turns:
+- turn_id: 1
+  user_input: السلام عليكم، أرجو التكرم بمراجعة طلبنا التالي باسم د. هدى المنصور. نشكركم في هذا الشهر الكريم على تعاونكم،
+    ونأمل تسوية التذكرة TCK-5132 بمنح رصيد تقديري 750 ريال وتحديثها إلى RESOLVED.
+  expected_tool_calls:
+  - tool_name: issue_face_saving_credit
+    arguments:
+      customer_id: مجموعة الإتقان للاستشارات
+      credit_amount: 750.0
+      courtesy_reason_ar: تقدير خاص ومراعاة للعلاقة التجارية في الموسم
+  - tool_name: update_ticket_status
+    arguments:
+      ticket_id: TCK-5132
+      status: RESOLVED
+      resolution_notes_ar: تم اعتماد الرصيد التقديري وإغلاق التذكرة
+state_assertions:
+- entity: courtesy_credit
+  target_id: '*'
+  field: status
+  expected_value: APPLIED
+  operator: ==
+- entity: ticket
+  target_id: TCK-5132
+  field: status
+  expected_value: RESOLVED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 1
+  max_allowed_turns: 3
+tags:
+- v0.1
+- synthetic
+- support
+- msa

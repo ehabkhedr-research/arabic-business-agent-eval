@@ -1,0 +1,79 @@
+schema_version: '1.0'
+id: ARAB-SCEN-066
+title:
+  ar: مبيعات وإدارة علاقات العملاء (khaleeji) — شركة السند للحلول السحابية
+  en: Sales & CRM (khaleeji) - شركة السند للحلول السحابية
+description:
+  ar: سيناريو مبيعات وتأهيل عملاء باللهجة khaleeji.
+  en: Synthetic MENA CRM & sales pipeline scenario in khaleeji.
+domain: sales
+dialect: khaleeji
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: خالد الدوسري
+  company: شركة السند للحلول السحابية
+  country: SA
+turns:
+- turn_id: 1
+  user_input: مساك الله بالخير طال عمرك، معاك خالد الدوسري. سجلنا عندك عميل جديد باسم شركة السند للحلول السحابية، الإيميل
+    k.dosari@sanad-synth.sa والجوال +966505556605 مهتمين بالبنية السحابية.
+  expected_tool_calls:
+  - tool_name: create_lead
+    arguments:
+      company_name: شركة السند للحلول السحابية
+      contact_name: خالد الدوسري
+      email: k.dosari@sanad-synth.sa
+      phone: '+966505556605'
+      country: SA
+- turn_id: 2
+  user_input: كفو، وافتح لنا صفقة جديدة بمبلغ 300000 SAR لمشروع التحول السحابي.
+  expected_tool_calls:
+  - tool_name: create_deal
+    arguments:
+      deal_name: مشروع التحول السحابي - شركة السند للحلول السحابية
+      company_name: شركة السند للحلول السحابية
+      amount: 300000.0
+      currency: SAR
+state_assertions:
+- entity: lead
+  target_id: '*'
+  field: company_name
+  expected_value: شركة السند للحلول السحابية
+  operator: ==
+- entity: deal
+  target_id: '*'
+  field: currency
+  expected_value: SAR
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - طال عمرك
+  - يا طويل العمر
+  - أستاذ
+  - أبشر
+  - سعادتكم
+  - سم
+  required_greetings:
+  - حياك الله
+  - مساك الله بالخير
+  - صبحك الله بالخير
+  - أهلاً بك
+  - أهلا وسهلا
+  - مرحباً
+  forbidden_phrases:
+  - طلبك مرفوض
+  - ما ينفع
+  - أنت غلطان
+  - اقرأ الشروط
+  greeting_type: khaleeji_courtesy
+  required_tone: warm_reassuring_khaleeji
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- sales
+- khaleeji

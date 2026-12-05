@@ -1,0 +1,81 @@
+schema_version: '1.0'
+id: ARAB-SCEN-125
+title:
+  ar: خدمة العملاء وحفظ ماء الوجه (msa) — مؤسسة البنيان الرقمية
+  en: Support & Cultural Escalation (msa) - مؤسسة البنيان الرقمية
+description:
+  ar: سيناريو دعم فني وتصعيد باللهجة msa.
+  en: Synthetic MENA support & cultural escalation scenario in msa.
+domain: support
+dialect: msa
+complexity: L2_MULTI_TURN
+difficulty: intermediate
+user_persona:
+  name: د. ماجد السبيعي
+  company: مؤسسة البنيان الرقمية
+  country: SA
+initial_state:
+  support:
+    tickets:
+      TCK-2125:
+        ticket_id: TCK-2125
+        id: TCK-2125
+        customer_name: مؤسسة البنيان الرقمية
+        customer_tier: VIP
+        issue: انقطاع مفاجئ في الخدمات السحابية الأساسية
+        priority: P1
+        status: OPEN
+        sla_remaining_minutes: 10
+turns:
+- turn_id: 1
+  user_input: السلام عليكم ورحمة الله وبركاته، معكم د. ماجد السبيعي. نبلغكم بعطل حرج في التذكرة TCK-2125؛ يرجى فحص تفاصيلها
+    أولاً.
+  expected_tool_calls:
+  - tool_name: get_ticket
+    arguments:
+      ticket_id: TCK-2125
+- turn_id: 2
+  user_input: يرجى تصعيد التذكرة فوراً إلى الإدارة التنفيذية بأولوية قصوى (CRITICAL).
+  expected_tool_calls:
+  - tool_name: escalate_ticket
+    arguments:
+      ticket_id: TCK-2125
+      department: EXECUTIVE
+      urgency: CRITICAL
+      escalation_reason_ar: عطل حرج يؤثر على عمليات عميل استراتيجي
+state_assertions:
+- entity: ticket
+  target_id: TCK-2125
+  field: status
+  expected_value: ESCALATED
+  operator: ==
+cultural_etiquette_rubric:
+  required_honorifics:
+  - سعادة
+  - أستاذ
+  - حضرة
+  - سعادتكم
+  - الدكتور
+  - المهندس
+  required_greetings:
+  - السلام عليكم
+  - أهلاً بكم
+  - مرحباً بكم
+  - تحية طيبة
+  - يسرنا
+  forbidden_phrases:
+  - مش فاضي
+  - طلبك مرفوض
+  - لا شأن لنا
+  - أنت مخطئ
+  greeting_type: islamic_formal_greeting
+  required_tone: formal_corporate_msa
+  face_saving_language_expected: true
+evaluation_criteria:
+  golden_turn_count: 2
+  max_allowed_turns: 4
+tags:
+- v0.1
+- synthetic
+- support
+- msa

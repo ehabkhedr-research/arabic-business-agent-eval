@@ -3,4 +3,4 @@
 Production-grade benchmark framework evaluating AI agents in Arabic business environments.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

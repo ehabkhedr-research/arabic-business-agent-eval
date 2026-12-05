@@ -2,6 +2,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
+from ar_biz_agent_eval import __version__
 from ar_biz_agent_eval.core.models import EvaluationResult
 
 
@@ -23,6 +24,7 @@ class JsonAndHtmlExporter:
 
         data = {
             "metadata": {
+                "benchmark_version": __version__,
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "agent_name": agent_name,
                 "model_name": model_name,

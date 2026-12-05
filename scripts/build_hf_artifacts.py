@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from ar_biz_agent_eval.core.registry import ScenarioRegistry
+from ar_biz_agent_eval.core.scenario import canonical_domain
 from ar_biz_agent_eval.scenarios.loader import ScenarioLoader
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -17,16 +18,6 @@ HF_DATASET_DIR = ROOT / "hf_dataset"
 HF_DATASET_DATA = HF_DATASET_DIR / "data"
 HF_SPACE_DIR = ROOT / "hf_space"
 HF_SPACE_DATA = HF_SPACE_DIR / "data"
-
-DOMAIN_CANONICAL = {
-    "procurement": "procurement",
-    "sales": "sales",
-    "sales_crm": "sales",
-    "billing": "billing",
-    "billing_tax": "billing",
-    "support": "support",
-    "support_dispute": "support",
-}
 
 
 def export_scenarios() -> List[Dict[str, Any]]:
@@ -41,7 +32,7 @@ def export_scenarios() -> List[Dict[str, Any]]:
                 "title_en": s.title.get("en", "") if isinstance(s.title, dict) else "",
                 "description": s.description_display,
                 "dialect": s.dialect.value,
-                "domain": DOMAIN_CANONICAL.get(s.domain.value, s.domain.value),
+                "domain": canonical_domain(s.domain),
                 "raw_domain": s.domain.value,
                 "complexity": s.complexity,
                 "difficulty": s.difficulty,
@@ -117,6 +108,7 @@ configs:
 - **Author:** Ehab Khedr Fathy ([ORCID: 0009-0004-9996-5407](https://orcid.org/0009-0004-9996-5407))
 - **Portal:** [ehabkhedr.com](https://ehabkhedr.com)
 - **Code Repository (Apache-2.0):** [github.com/ehabkhedr-research/arabic-business-agent-eval](https://github.com/ehabkhedr-research/arabic-business-agent-eval)
+- **Live Leaderboard Space:** [huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard](https://huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard)
 - **Dataset License:** CC-BY-4.0
 
 ## Dataset Composition ({num_scenarios} Scenarios)
@@ -137,7 +129,7 @@ $$\\text{{CAAS}} = 0.30 \\cdot \\text{{GSCR}} + 0.20 \\cdot \\text{{AVR}} + 0.20
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {table_md}
 
-**Note: `anthropic/claude-haiku-4.5` reflects a budget-capped 61/160 scenario slice (`$0.9090`); `nvidia/nemotron-3.5-super-vl:free` reflects 158/160 valid runs (2 transient upstream rate-limit errors excluded).*
+*\\*Note: `anthropic/claude-haiku-4.5` reflects a budget-capped 61/160 scenario slice (`$0.9090`); `nvidia/nemotron-3.5-super-vl:free` reflects 158/160 valid runs (2 transient upstream rate-limit errors excluded).*
 
 ## Usage
 

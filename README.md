@@ -1,9 +1,16 @@
-# Arabic Business Agent Eval (`ar-biz-agent-eval`, `ER-001` v0.1)
+# Arabic Business Agent Eval (`ar-biz-agent-eval`, `ER-001` v0.1.1)
+
+[![CI](https://github.com/ehabkhedr-research/arabic-business-agent-eval/actions/workflows/ci.yml/badge.svg)](https://github.com/ehabkhedr-research/arabic-business-agent-eval/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/Code%20License-Apache--2.0-blue.svg)](LICENSE)
+[![Dataset: CC-BY-4.0](https://img.shields.io/badge/Dataset-CC--BY--4.0-green.svg)](https://huggingface.co/datasets/ehabkhedr-research/arabic-business-agent-eval)
 
 A 100% synthetic, PII-free, offline-executable benchmark framework and 160-scenario suite for evaluating autonomous AI agents across **MENA enterprise workflows** in **5 Arabic linguistic varieties** and **4 business domains**.
 
 - **Author:** Ehab Khedr Fathy ([ORCID: 0009-0004-9996-5407](https://orcid.org/0009-0004-9996-5407))
 - **Research Portal:** [ehabkhedr.com](https://ehabkhedr.com)
+- **Hugging Face Dataset:** [ehabkhedr-research/arabic-business-agent-eval](https://huggingface.co/datasets/ehabkhedr-research/arabic-business-agent-eval)
+- **Live Leaderboard Space:** [ehabkhedr-research/arabic-business-agent-eval-leaderboard](https://huggingface.co/spaces/ehabkhedr-research/arabic-business-agent-eval-leaderboard)
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
 - **License:** Apache-2.0 (code) · CC-BY-4.0 (synthetic scenarios & dataset)
 
 ---
@@ -57,13 +64,18 @@ uv sync --extra dev --extra llm
 ### Offline Verification (Zero API Keys Required)
 
 ```bash
+# Inspect CLI version & 5x4 scenario coverage matrix
+uv run ar-eval --version
+uv run ar-eval scenarios stats
+
 # Run full unit, integration & dataset integrity test suite
 uv run pytest -v
 
 # Run all 160 scenarios against deterministic Golden Mock baseline
 uv run ar-eval run --agent mock --report-dir reports
+uv run ar-eval report view reports/benchmark_results.json
 
-# Filter by dialect or domain
+# Filter by dialect or domain (canonical matching: 40/40 billing, sales, support, procurement)
 uv run ar-eval scenarios list --dialect khaleeji
 uv run ar-eval run --agent mock --dialect masri --domain billing
 ```
@@ -99,7 +111,7 @@ uv run python scripts/build_hf_artifacts.py
 - `ar_biz_agent_eval/scenarios/data/` — 160 curated synthetic YAML scenarios (`ARAB-SCEN-001`–`ARAB-SCEN-160`).
 - `ar_biz_agent_eval/agents/` — `BaseAgent`, `MockAgent`, `OpenRouterAgent`, `OpenAIAgent`, `AnthropicAgent`, `GeminiAgent`, `HttpA2AAgent`, and `EvaluationRunner`.
 - `ar_biz_agent_eval/evaluators/` — `BusinessGoalEvaluator` (`GSCR`), `ToolCallEvaluator` (`AVR`, `PEA`), `ArabicCulturalSafetyEvaluator` (`CES`), `EfficiencyEvaluator` (`TECI`), and `CompositeEvaluator` (`CAAS`).
-- `hf_dataset/` & `hf_space/` — Ready-to-upload Hugging Face Dataset (`CC-BY-4.0`) and interactive Gradio Space leaderboard.
+- `hf_dataset/` & `hf_space/` — Ready-to-upload Hugging Face Dataset (`CC-BY-4.0`) and zero-cost static HTML/JS leaderboard Space (with local Gradio `app.py` fallback).
 - `results/v0.1/` — Summarized v0.1 leaderboard (`JSON`/`CSV`/`Markdown`) and empirical failure taxonomy.
 
 ---

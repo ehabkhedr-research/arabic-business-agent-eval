@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arabic Business Agent Eval (ER-001 v0.1) — Leaderboard</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #171e27;
+      --surface-2: #1e2733;
+      --border: #2b3645;
+      --text: #e6edf3;
+      --muted: #93a1b3;
+      --accent: #e0a94f;
+      --accent-2: #38bdf8;
+      --green: #34d399;
+      --red: #f87171;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.75rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.98rem; }
+    .meta-pills { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.85rem; }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .pill strong { color: var(--accent); }
+    a.pill:hover { border-color: var(--accent); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #11161c;
+      border-color: var(--accent);
+    }
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+    .panel.active { display: block; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+    select, input[type="search"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    th:hover { color: var(--accent); }
+    td.num, th.num { text-align: right; font-family: var(--font-mono); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .badge-live { background: rgba(52, 211, 153, 0.14); color: var(--green); }
+    .badge-mock { background: rgba(147, 161, 179, 0.14); color: var(--muted); }
+    .badge-tag { background: rgba(248, 113, 113, 0.14); color: var(--red); margin: 2px 4px 2px 0; }
+    .note {
+      margin-top: 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .chart-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .chart-card h3 { margin: 0 0 12px; font-size: 1rem; color: var(--accent); }
+    .bar-group { margin-bottom: 14px; }
+    .bar-group-title { font-weight: 600; font-size: 0.86rem; margin-bottom: 6px; text-transform: uppercase; color: var(--text); }
+    .bar-row { display: grid; grid-template-columns: 165px 1fr 56px; gap: 8px; align-items: center; margin-bottom: 4px; font-size: 0.78rem; }
+    .bar-label { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); }
+    .bar-track { background: #0d1218; height: 10px; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+    .bar-val { text-align: right; font-family: var(--font-mono); color: var(--text); }
+    .rtl { direction: rtl; text-align: right; font-family: "Geeza Pro", "Tahoma", var(--font-sans); }
+    pre {
+      background: #0b1015;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      color: #d0d7de;
+    }
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Arabic Business Agent Eval (<code>ER-001</code> v0.1)</h1>
+      <p class="subtitle">Dialect-aware multi-turn tool-calling benchmark across <strong>160 synthetic MENA enterprise scenarios</strong> (5 Arabic linguistic varieties &times; 4 domains &times; 22 stateful tools).</p>
+      <div class="meta-pills">
+        <span class="pill"><strong>Formula:</strong> CAAS = 0.30 GSCR + 0.20 AVR + 0.20 PEA + 0.15 CES + 0.15 TECI</span>
+        <a class="pill" href="https://github.com/ehabkhedr-research/arabic-business-agent-eval" target="_blank" rel="noopener">GitHub Repo (v0.1.0)</a>
+        <a class="pill" href="https://huggingface.co/datasets/ehabkhedr-research/arabic-business-agent-eval" target="_blank" rel="noopener">HF Dataset (CC-BY-4.0)</a>
+        <a class="pill" href="https://orcid.org/0009-0004-9996-5407" target="_blank" rel="noopener">ORCID: 0009-0004-9996-5407</a>
+        <a class="pill" href="https://ehabkhedr.com" target="_blank" rel="noopener">ehabkhedr.com</a>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="leaderboard">Overall Leaderboard</button>
+      <button class="tab-btn" data-tab="matrix">Dialect &amp; Domain Matrix</button>
+      <button class="tab-btn" data-tab="failures">Failure Trace Explorer</button>
+      <button class="tab-btn" data-tab="scenarios">160-Scenario Browser &amp; Citation</button>
+    </div>
+
+    <section id="tab-leaderboard" class="panel active">
+      <div class="controls">
+        <label><input type="checkbox" id="toggle-mocks" checked /> Include calibration mock baselines</label>
+        <span id="lb-meta" style="color: var(--muted);"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="lb-table">
+          <thead>
+            <tr>
+              <th data-col="model_id">Model</th>
+              <th data-col="is_baseline_mock">Type</th>
+              <th class="num" data-col="scenarios">Scenarios</th>
+              <th class="num" data-col="pass_rate">Pass %</th>
+              <th class="num" data-col="caas">CAAS</th>
+              <th class="num" data-col="GSCR">GSCR</th>
+              <th class="num" data-col="AVR">AVR</th>
+              <th class="num" data-col="PEA">PEA</th>
+              <th class="num" data-col="CES">CES</th>
+              <th class="num" data-col="TECI">TECI</th>
+              <th class="num" data-col="avg_latency_s">Lat (s)</th>
+              <th class="num" data-col="total_cost_usd">Cost ($)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="note">
+        <strong>Coverage Disclosure:</strong> <code>anthropic/claude-haiku-4.5</code> reflects a budget-capped <code>61/160</code> slice (<code>$0.9090</code>); <code>nvidia/nemotron-3.5-super-vl:free</code> reflects <code>158/160</code> valid runs (2 transient upstream rate-limit errors excluded). Click any column header to sort.
+      </div>
+    </section>
+
+    <section id="tab-matrix" class="panel">
+      <div class="controls">
+        <label><input type="radio" name="matrix-metric" value="caas" checked /> Mean CAAS (0&ndash;1)</label>
+        <label><input type="radio" name="matrix-metric" value="pass_rate" /> Pass Rate (%)</label>
+      </div>
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>Performance by Arabic Variety (32 scenarios each)</h3>
+          <div id="dialect-bars"></div>
+        </div>
+        <div class="chart-card">
+          <h3>Performance by MENA Business Domain (40 scenarios each)</h3>
+          <div id="domain-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-failures" class="panel">
+      <div class="controls">
+        <label>Model:
+          <select id="fail-model-filter"><option value="All">All</option></select>
+        </label>
+        <label>Failure Tag:
+          <select id="fail-tag-filter"><option value="All">All</option></select>
+        </label>
+      </div>
+      <div class="chart-card" style="margin-bottom: 18px;">
+        <h3>Empirical Failure Mode Counts (116 Failed Live Runs)</h3>
+        <div id="taxonomy-bars"></div>
+      </div>
+      <div class="table-wrap">
+        <table id="fail-table">
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Model</th>
+              <th>Dialect / Domain</th>
+              <th class="num">CAAS</th>
+              <th>Failure Tags</th>
+              <th>Tools &amp; Reply Excerpt</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-scenarios" class="panel">
+      <div class="controls">
+        <label>Dialect:
+          <select id="scen-dialect-filter">
+            <option value="All">All (160)</option>
+            <option value="msa">msa (32)</option>
+            <option value="khaleeji">khaleeji (32)</option>
+            <option value="masri">masri (32)</option>
+            <option value="shami">shami (32)</option>
+            <option value="code_switching">code_switching (32)</option>
+          </select>
+        </label>
+        <label>Domain:
+          <select id="scen-domain-filter">
+            <option value="All">All (160)</option>
+            <option value="procurement">procurement (40)</option>
+            <option value="sales">sales (40)</option>
+            <option value="billing">billing (40)</option>
+            <option value="support">support (40)</option>
+          </select>
+        </label>
+        <input type="search" id="scen-search" placeholder="Search ID or Arabic/English text..." />
+        <span id="scen-count" style="color: var(--muted);"></span>
+      </div>
+      <div class="table-wrap" style="max-height: 440px; overflow-y: auto; margin-bottom: 20px;">
+        <table id="scen-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Dialect</th>
+              <th>Domain</th>
+              <th>Difficulty</th>
+              <th class="num">Turns</th>
+              <th>Arabic Title &amp; Description</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:1rem;">BibTeX Citation</h3>
+        <button class="copy-btn" id="copy-bib">Copy BibTeX</button>
+      </div>
+      <pre id="bibtex-block">@misc{fathy2026arabicbusinessagenteval,
+  author       = {Fathy, Ehab Khedr},
+  title        = {Arabic Business Agent Eval: Dialect-Aware Multi-Turn Tool-Calling Benchmark for MENA Enterprise Agents (ER-001 v0.1)},
+  year         = {2026},
+  month        = {dec},
+  publisher    = {Ehab Khedr Research},
+  howpublished = {\url{https://github.com/ehabkhedr-research/arabic-business-agent-eval}}
+}</pre>
+    </section>
+  </div>
+
+  <script>
+    let LEADERBOARD = { models: [] };
+    let TAXONOMY = { failure_tag_counts: {}, sample_failure_traces: [] };
+    let SCENARIOS = [];
+    let sortCol = "caas";
+    let sortAsc = false;
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function renderLeaderboard() {
+      const includeMocks = document.getElementById("toggle-mocks").checked;
+      let rows = LEADERBOARD.models.filter(m => includeMocks || !m.is_baseline_mock);
+      rows.sort((a, b) => {
+        const va = a[sortCol], vb = b[sortCol];
+        if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? (va - vb) : (vb - va);
+      });
+      document.getElementById("lb-meta").textContent =
+        `Total live OpenRouter spend: $${Number(LEADERBOARD.total_live_cost_usd || 0).toFixed(4)} | Updated: ${LEADERBOARD.generated_at || ""}`;
+
+      const tbody = document.querySelector("#lb-table tbody");
+      tbody.innerHTML = rows.map(m => `
+        <tr>
+          <td><code>${esc(m.model_id)}</code></td>
+          <td><span class="badge ${m.is_baseline_mock ? "badge-mock" : "badge-live"}">${m.is_baseline_mock ? "Mock" : "Live"}</span></td>
+          <td class="num">${m.scenarios}${m.scenarios < 160 ? "*" : ""}</td>
+          <td class="num">${(m.pass_rate * 100).toFixed(1)}%</td>
+          <td class="num"><strong>${m.caas.toFixed(3)}</strong></td>
+          <td class="num">${Number(m.GSCR || 0).toFixed(3)}</td>
+          <td class="num">${Number(m.AVR || 0).toFixed(3)}</td>
+          <td class="num">${Number(m.PEA || 0).toFixed(3)}</td>
+          <td class="num">${Number(m.CES || 0).toFixed(3)}</td>
+          <td class="num">${Number(m.TECI || 0).toFixed(3)}</td>
+          <td class="num">${Number(m.avg_latency_s || 0).toFixed(2)}</td>
+          <td class="num">$${Number(m.total_cost_usd || 0).toFixed(4)}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll("#lb-table th").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.col;
+        if (sortCol === col) sortAsc = !sortAsc;
+        else { sortCol = col; sortAsc = (col === "model_id"); }
+        renderLeaderboard();
+      });
+    });
+    document.getElementById("toggle-mocks").addEventListener("change", renderLeaderboard);
+
+    function renderGroupedBars(containerId, fieldKey, categories, metric) {
+      const live = LEADERBOARD.models.filter(m => !m.is_baseline_mock);
+      const container = document.getElementById(containerId);
+      container.innerHTML = categories.map(cat => {
+        const bars = live.map(m => {
+          const stats = (m[fieldKey] || {})[cat];
+          if (!stats) return "";
+          const raw = metric === "caas" ? stats.caas : (stats.pass_rate * 100);
+          const pct = metric === "caas" ? (raw * 100) : raw;
+          const label = metric === "caas" ? raw.toFixed(3) : `${raw.toFixed(1)}%`;
+          return `
+            <div class="bar-row">
+              <div class="bar-label" title="${esc(m.model_id)}">${esc(m.model_id.split("/").pop())}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div>
+              <div class="bar-val">${label}</div>
+            </div>`;
+        }).join("");
+        return `<div class="bar-group"><div class="bar-group-title">${esc(cat)}</div>${bars}</div>`;
+      }).join("");
+    }
+
+    function renderMatrix() {
+      const metric = document.querySelector('input[name="matrix-metric"]:checked').value;
+      renderGroupedBars("dialect-bars", "by_dialect", ["msa", "khaleeji", "masri", "shami", "code_switching"], metric);
+      renderGroupedBars("domain-bars", "by_domain", ["procurement", "sales", "billing", "support"], metric);
+    }
+    document.querySelectorAll('input[name="matrix-metric"]').forEach(r => r.addEventListener("change", renderMatrix));
+
+    function renderTaxonomy() {
+      const counts = TAXONOMY.failure_tag_counts || {};
+      const maxVal = Math.max(1, ...Object.values(counts));
+      document.getElementById("taxonomy-bars").innerHTML = Object.entries(counts).map(([tag, cnt]) => `
+        <div class="bar-row" style="grid-template-columns: 270px 1fr 56px;">
+          <div class="bar-label">${esc(tag)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${((cnt / maxVal) * 100).toFixed(1)}%"></div></div>
+          <div class="bar-val">${cnt}</div>
+        </div>
+      `).join("");
+
+      const models = [...new Set((TAXONOMY.sample_failure_traces || []).map(x => x.model_id))].sort();
+      const tags = Object.keys(counts).sort();
+      document.getElementById("fail-model-filter").innerHTML = `<option value="All">All</option>` + models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      document.getElementById("fail-tag-filter").innerHTML = `<option value="All">All</option>` + tags.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+      renderFailureTable();
+    }
+
+    function renderFailureTable() {
+      const mVal = document.getElementById("fail-model-filter").value;
+      const tVal = document.getElementById("fail-tag-filter").value;
+      const rows = (TAXONOMY.sample_failure_traces || []).filter(ex =>
+        (mVal === "All" || ex.model_id === mVal) &&
+        (tVal === "All" || (ex.failure_tags || []).includes(tVal))
+      );
+      document.querySelector("#fail-table tbody").innerHTML = rows.map(ex => {
+        const tools = (ex.tool_calls || []).map(t => t.tool_name).join(", ") || "(none)";
+        const tagsHtml = (ex.failure_tags || []).map(t => `<span class="badge badge-tag">${esc(t)}</span>`).join("");
+        return `
+          <tr>
+            <td><code>${esc(ex.scenario_id)}</code></td>
+            <td><code>${esc(ex.model_id)}</code></td>
+            <td>${esc(ex.dialect)} / ${esc(ex.domain)}</td>
+            <td class="num">${Number(ex.caas).toFixed(3)}</td>
+            <td>${tagsHtml}</td>
+            <td><div><strong>Tools:</strong> <code>${esc(tools)}</code></div><div class="rtl" style="color:var(--muted); margin-top:4px;">${esc(ex.reply_excerpt || "")}</div></td>
+          </tr>`;
+      }).join("");
+    }
+    document.getElementById("fail-model-filter").addEventListener("change", renderFailureTable);
+    document.getElementById("fail-tag-filter").addEventListener("change", renderFailureTable);
+
+    function renderScenarios() {
+      const dVal = document.getElementById("scen-dialect-filter").value;
+      const domVal = document.getElementById("scen-domain-filter").value;
+      const q = document.getElementById("scen-search").value.trim().toLowerCase();
+      const filtered = SCENARIOS.filter(s =>
+        (dVal === "All" || s.dialect === dVal) &&
+        (domVal === "All" || s.domain === domVal) &&
+        (!q || `${s.id} ${s.title_ar} ${s.title_en} ${s.description}`.toLowerCase().includes(q))
+      );
+      document.getElementById("scen-count").textContent = `Showing ${filtered.length} of ${SCENARIOS.length} scenarios`;
+      document.querySelector("#scen-table tbody").innerHTML = filtered.map(s => `
+        <tr>
+          <td><code>${esc(s.id)}</code></td>
+          <td>${esc(s.dialect)}</td>
+          <td>${esc(s.domain)}</td>
+          <td>${esc(s.difficulty)}</td>
+          <td class="num">${s.num_turns}</td>
+          <td class="rtl"><strong>${esc(s.title_ar || s.title_en)}</strong><br><span style="color:var(--muted); font-size:0.82rem;">${esc(s.description)}</span></td>
+        </tr>
+      `).join("");
+    }
+    ["scen-dialect-filter", "scen-domain-filter", "scen-search"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderScenarios);
+      document.getElementById(id).addEventListener("change", renderScenarios);
+    });
+
+    document.getElementById("copy-bib").addEventListener("click", () => {
+      navigator.clipboard.writeText(document.getElementById("bibtex-block").textContent);
+      document.getElementById("copy-bib").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copy-bib").textContent = "Copy BibTeX"; }, 1800);
+    });
+
+    Promise.all([
+      fetch("./data/leaderboard_v0.1.json").then(r => r.json()),
+      fetch("./data/failure_taxonomy_v0.1.json").then(r => r.json()),
+      fetch("./data/scenarios.jsonl").then(r => r.text())
+    ]).then(([lb, tax, jsonl]) => {
+      LEADERBOARD = lb;
+      TAXONOMY = tax;
+      SCENARIOS = jsonl.split("\n").filter(Boolean).map(line => JSON.parse(line));
+      renderLeaderboard();
+      renderMatrix();
+      renderTaxonomy();
+      renderScenarios();
+    });
+  </script>
+</body>
+</html>
